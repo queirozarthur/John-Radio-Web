@@ -1,161 +1,278 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // --- SELEÇÃO DOS ELEMENTOS ---
-    const audioPlayer = document.getElementById('audio-player');
-    const playPauseBtn = document.getElementById('play-pause-btn');
-    const muteBtn = document.getElementById('mute-btn');
-    const volDownBtn = document.getElementById('vol-down-btn');
-    const volUpBtn = document.getElementById('vol-up-btn');
-    
-    // Elementos do visualizador
-    const canvas = document.getElementById('visualizer');
-    const canvasCtx = canvas.getContext('2d');
+/* ==========================================================================
+   John Radio Web — comportamento da home
+   Player de rádio ao vivo (sem autoplay) + modal de Política/Termos.
+   ========================================================================== */
 
-    const playIcon = '<i class="fas fa-play"></i>';
-    const pauseIcon = '<i class="fas fa-pause"></i>';
-    const volumeUpIcon = '<i class="fas fa-volume-up"></i>';
-    const volumeMuteIcon = '<i class="fas fa-volume-mute"></i>';
+(function () {
+    'use strict';
 
-    // --- CONFIGURAÇÃO DO STREAMING ---
-    const streamURL = 'STREAM_URL';
-    audioPlayer.src = streamURL;
-    audioPlayer.volume = 0.8;
+    /* URL do stream. Pode vir de js/config.js (window.JRW_CONFIG.streamUrl)
+       ou ser preenchida direto aqui — de qualquer forma ela fica visível no
+       navegador, então não há ganho em escondê-la.
 
-    
-    let audioContext;
-    let analyser;
+       Endpoint de áudio do painel Conecta Streaming (Shoutcast2, 128 kbps).
+       https://player.conectastreaming.com/player-web/7150 é a *página* do
+       player; o áudio que o <audio> consome é o /stream abaixo. Precisa ser
+       HTTPS: um site em HTTPS não carrega áudio em HTTP (mixed content). */
+    var STREAM_URL_PADRAO = 'https://stm10.conectastreaming.com:7150/stream';
 
-    function setupAudioContext() {
-        if (audioContext) return; // Inicializa apenas uma vez
-        
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const source = audioContext.createMediaElementSource(audioPlayer);
-        analyser = audioContext.createAnalyser();
-        
-        source.connect(analyser);
-        analyser.connect(audioContext.destination);
-        
-        analyser.fftSize = 128;
-        const bufferLength = analyser.frequencyBinCount;
-        const dataArray = new Uint8Array(bufferLength);
+    var config = window.JRW_CONFIG || {};
+    var STREAM_URL = config.streamUrl || STREAM_URL_PADRAO;
+    var PASSO_VOLUME = 10;
 
-        renderFrame();
+    document.addEventListener('DOMContentLoaded', function () {
+        iniciarPlayer();
+        iniciarModal();
+        iniciarNavegacao();
+    });
 
-        function renderFrame() {
-            requestAnimationFrame(renderFrame); // Cria um loop
-            analyser.getByteFrequencyData(dataArray);
+    /* ======================================================================
+       Player
+       ====================================================================== */
 
-            canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+    function iniciarPlayer() {
+        var audio = document.getElementById('audio-player');
+        var botoesPlay = document.querySelectorAll('[data-play-toggle]');
+        var botoesMais = document.querySelectorAll('[data-vol-up]');
+        var botoesMenos = document.querySelectorAll('[data-vol-down]');
+        var trilhas = document.querySelectorAll('[data-vol-track]');
+        var preenchimentos = document.querySelectorAll('[data-vol-fill]');
+        var valores = document.querySelectorAll('[data-vol-value]');
+        var rotulosStatus = document.querySelectorAll('[data-status-label]');
+        var nomesPrograma = document.querySelectorAll('[data-program]');
 
-            const barWidth = (canvas.width / bufferLength) * 2;
-            let barHeight;
-            let x = 0;
+        var volume = 50;
 
-            for (let i = 0; i < bufferLength; i++) {
-                barHeight = dataArray[i] / 2;
-                
-                canvasCtx.fillStyle = '#ffc107'; // Cor amarela
-                canvasCtx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
-                
-                x += barWidth + 1; // Espaço entre as barras
+        if (config.programa) {
+            nomesPrograma.forEach(function (el) { el.textContent = config.programa; });
+        }
+
+        if (STREAM_URL) {
+            audio.src = STREAM_URL;
+        } else {
+            console.error(
+                '[JRW] Nenhuma URL de transmissão configurada. ' +
+                'Defina window.JRW_CONFIG.streamUrl em js/config.js ' +
+                'ou STREAM_URL_PADRAO em js/script.js.'
+            );
+            botoesPlay.forEach(function (btn) { btn.disabled = true; });
+            rotulosStatus.forEach(function (el) { el.textContent = 'Fora do ar'; });
+        }
+
+        aplicarVolume();
+
+        /* --- play / pause --- */
+
+        function tocar() {
+            var promessa = audio.play();
+            /* Navegadores antigos não devolvem promessa em play(). */
+            if (promessa && typeof promessa.catch === 'function') {
+                promessa.catch(function (erro) {
+                    console.error('[JRW] Não foi possível iniciar a transmissão:', erro);
+                    marcarTocando(false);
+                });
             }
         }
-    }
 
-    
-    function togglePlayPause() {
-        if (!audioContext) {
-            setupAudioContext(); // Inicializa o visualizador no primeiro play
+        function alternarPlay() {
+            if (audio.paused) {
+                tocar();
+            } else {
+                audio.pause();
+            }
         }
 
-        if (audioPlayer.paused || audioPlayer.ended) {
-            audioPlayer.play().catch(error => console.error("Erro ao tentar tocar o áudio:", error));
-            playPauseBtn.innerHTML = pauseIcon;
-        } else {
-            audioPlayer.pause();
-            playPauseBtn.innerHTML = playIcon;
+        /* O estado visual segue o elemento de áudio, não o clique — assim um
+           erro de rede ou uma pausa do sistema não deixam a interface mentindo. */
+        function marcarTocando(tocando) {
+            document.body.classList.toggle('is-playing', tocando);
+            botoesPlay.forEach(function (btn) {
+                btn.setAttribute('aria-pressed', String(tocando));
+                btn.setAttribute('aria-label', tocando ? 'Pausar transmissão' : 'Ouvir ao vivo');
+            });
+            rotulosStatus.forEach(function (el) {
+                el.textContent = tocando ? 'No ar agora' : 'Pausado';
+            });
         }
-    }
 
-    function increaseVolume() {
-        if (audioPlayer.volume < 1.0) audioPlayer.volume = Math.min(1.0, audioPlayer.volume + 0.1);
-    }
+        audio.addEventListener('playing', function () { marcarTocando(true); });
+        audio.addEventListener('pause', function () { marcarTocando(false); });
+        audio.addEventListener('ended', function () { marcarTocando(false); });
+        audio.addEventListener('error', function () {
+            console.error('[JRW] Erro na transmissão de áudio.');
+            marcarTocando(false);
+            rotulosStatus.forEach(function (el) { el.textContent = 'Fora do ar'; });
+        });
 
-    function decreaseVolume() {
-        if (audioPlayer.volume > 0.0) audioPlayer.volume = Math.max(0.0, audioPlayer.volume - 0.1);
-    }
+        botoesPlay.forEach(function (btn) {
+            btn.addEventListener('click', alternarPlay);
+        });
 
-    function toggleMute() {
-        audioPlayer.muted = !audioPlayer.muted;
-        muteBtn.innerHTML = audioPlayer.muted ? volumeMuteIcon : volumeUpIcon;
-    }
+        /* --- volume --- */
 
-    
-    playPauseBtn.addEventListener('click', togglePlayPause);
-    volUpBtn.addEventListener('click', increaseVolume);
-    volDownBtn.addEventListener('click', decreaseVolume);
-    muteBtn.addEventListener('click', toggleMute);
+        function aplicarVolume() {
+            audio.volume = volume / 100;
+            audio.muted = volume === 0;
 
-    const modal = document.getElementById('privacy-modal');
-    const openModalBtn = document.getElementById('open-modal-btn');
-    const closeModalBtn = document.querySelector('.close-btn');
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const contentPanels = document.querySelectorAll('.content-panel');
-
-    function showTab(tabName) {
-        contentPanels.forEach(panel => panel.classList.remove('active'));
-        tabBtns.forEach(btn => btn.classList.remove('active'));
-
-        const targetPanel = document.getElementById(tabName + '-content');
-        const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
-        
-        if (targetPanel && targetBtn) {
-            targetPanel.classList.add('active');
-            targetBtn.classList.add('active');
-            location.hash = tabName;
+            preenchimentos.forEach(function (el) { el.style.width = volume + '%'; });
+            valores.forEach(function (el) { el.textContent = volume + '%'; });
+            trilhas.forEach(function (el) {
+                el.setAttribute('aria-valuenow', String(volume));
+                el.setAttribute('aria-valuetext', volume + ' por cento');
+            });
         }
-    }
 
-    function openModal(initialTab = 'politica') {
-        if (modal) {
-            modal.style.display = 'block';
-            showTab(initialTab);
+        function definirVolume(novo) {
+            volume = Math.max(0, Math.min(100, Math.round(novo)));
+            aplicarVolume();
         }
-    }
 
-    function closeModal() {
-        if (modal) {
-            modal.style.display = 'none';
-            history.pushState("", document.title, window.location.pathname + window.location.search);
-        }
-    }
+        botoesMais.forEach(function (btn) {
+            btn.addEventListener('click', function () { definirVolume(volume + PASSO_VOLUME); });
+        });
 
-    if (openModalBtn) {
-        openModalBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const initialTab = e.target.hash.substring(1) || 'politica';
-            openModal(initialTab);
+        botoesMenos.forEach(function (btn) {
+            btn.addEventListener('click', function () { definirVolume(volume - PASSO_VOLUME); });
+        });
+
+        trilhas.forEach(function (trilha) {
+            trilha.addEventListener('click', function (evento) {
+                var caixa = trilha.getBoundingClientRect();
+                if (!caixa.width) return;
+                definirVolume(((evento.clientX - caixa.left) / caixa.width) * 100);
+            });
+
+            trilha.addEventListener('keydown', function (evento) {
+                switch (evento.key) {
+                    case 'ArrowRight':
+                    case 'ArrowUp':
+                        definirVolume(volume + PASSO_VOLUME); break;
+                    case 'ArrowLeft':
+                    case 'ArrowDown':
+                        definirVolume(volume - PASSO_VOLUME); break;
+                    case 'Home':
+                        definirVolume(0); break;
+                    case 'End':
+                        definirVolume(100); break;
+                    default:
+                        return;
+                }
+                evento.preventDefault();
+            });
         });
     }
 
-    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+    /* ======================================================================
+       Navegação
+       ====================================================================== */
 
-    window.addEventListener('click', (e) => {
-        if (e.target == modal) {
-            closeModal();
-        }
-    });
-
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const tabName = btn.getAttribute('data-tab');
-            showTab(tabName);
+    function iniciarNavegacao() {
+        document.querySelectorAll('[data-scroll-top]').forEach(function (link) {
+            link.addEventListener('click', function (evento) {
+                evento.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
         });
-    });
+    }
 
-    window.addEventListener('load', () => {
-        const currentHash = location.hash.substring(1);
-        if (currentHash === 'politica' || currentHash === 'termos') {
-            openModal(currentHash);
+    /* ======================================================================
+       Modal — Política de Privacidade e Termos de Uso
+       ====================================================================== */
+
+    function iniciarModal() {
+        var modal = document.getElementById('privacy-modal');
+        if (!modal) return;
+
+        var dialogo = modal.querySelector('.modal__dialog');
+        var abas = modal.querySelectorAll('[data-tab]');
+        var ultimoFoco = null;
+
+        var FOCAVEIS = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+        function mostrarAba(nome) {
+            var alvo = document.getElementById('panel-' + nome);
+            if (!alvo) return;
+
+            modal.querySelectorAll('.panel').forEach(function (painel) {
+                painel.hidden = painel !== alvo;
+            });
+            abas.forEach(function (aba) {
+                aba.setAttribute('aria-selected', String(aba.dataset.tab === nome));
+            });
+            modal.querySelector('.modal__body').scrollTop = 0;
         }
-    });
-});
+
+        function abrir(nome) {
+            ultimoFoco = document.activeElement;
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            mostrarAba(nome || 'politica');
+            dialogo.querySelector('.modal__close').focus();
+        }
+
+        function fechar() {
+            modal.hidden = true;
+            document.body.style.overflow = '';
+            if (ultimoFoco && typeof ultimoFoco.focus === 'function') {
+                ultimoFoco.focus();
+            }
+            if (location.hash === '#politica' || location.hash === '#termos') {
+                history.replaceState('', document.title, location.pathname + location.search);
+            }
+        }
+
+        document.querySelectorAll('[data-open-modal]').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                var nome = botao.dataset.openModal;
+                if (modal.hidden) {
+                    abrir(nome);
+                } else {
+                    mostrarAba(nome);
+                }
+            });
+        });
+
+        modal.querySelectorAll('[data-close-modal]').forEach(function (botao) {
+            botao.addEventListener('click', fechar);
+        });
+
+        abas.forEach(function (aba) {
+            aba.addEventListener('click', function () { mostrarAba(aba.dataset.tab); });
+        });
+
+        /* Esc fecha; Tab circula dentro do diálogo enquanto ele estiver aberto. */
+        document.addEventListener('keydown', function (evento) {
+            if (modal.hidden) return;
+
+            if (evento.key === 'Escape') {
+                fechar();
+                return;
+            }
+
+            if (evento.key !== 'Tab') return;
+
+            var itens = Array.prototype.filter.call(
+                dialogo.querySelectorAll(FOCAVEIS),
+                function (el) { return el.offsetParent !== null; }
+            );
+            if (!itens.length) return;
+
+            var primeiro = itens[0];
+            var ultimo = itens[itens.length - 1];
+
+            if (evento.shiftKey && document.activeElement === primeiro) {
+                evento.preventDefault();
+                ultimo.focus();
+            } else if (!evento.shiftKey && document.activeElement === ultimo) {
+                evento.preventDefault();
+                primeiro.focus();
+            }
+        });
+
+        /* Links diretos: johnradioweb.com/#politica e /#termos */
+        var hash = location.hash.substring(1);
+        if (hash === 'politica' || hash === 'termos') {
+            abrir(hash);
+        }
+    }
+})();

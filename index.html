@@ -3,305 +3,411 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JohnRadioWeb</title>
-    <link rel="icon" type="image/png" href="imagens/logo.png">
+    <title>John Radio Web — Música sem fronteiras</title>
+    <meta name="description" content="John Radio Web: rádio digital brasileira no ar 24 horas por dia. Curadoria profissional e o melhor de todos os gêneros musicais.">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" type="image/png" href="imagens/jrw-simbolo-laranja.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 </head>
 <body>
 
-    <header>
-        <div class="container">
-            <a href="#player" class="logo">
-                <img src="imagens/logo.png" alt="Logo JohnRadioWeb" class="header-logo">
-                <h1>John<span>RadioWeb</span></h1>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+    <!-- ===== ÍCONES (sprite SVG) ===== -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1" fill="currentColor"/></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="2.6" rx="1.3" fill="currentColor"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="2.6" rx="1.3" fill="currentColor"/><rect x="10.7" y="5.3" width="2.6" height="14" rx="1.3" fill="currentColor"/></symbol>
+        <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+        <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v3a5 5 0 0 0 10 0V8a5 5 0 0 0-5-5z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+        <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></symbol>
+        <symbol id="i-instagram" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069M12 0C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24s3.668-.014 4.948-.072c4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0m0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324M12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8m6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881"/></symbol>
+        <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h13M12.5 5.5L19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </svg>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header" id="top">
+        <div class="header__inner">
+            <a class="brand" href="#top" data-scroll-top>
+                <img class="brand__logo" src="imagens/jrw-horizontal-branco.png" alt="John Radio Web" width="739" height="151">
             </a>
-            <nav>
-                <ul>
-                    <li><a href="#player" class="active">Início</a></li>
-                    <li><a href="#sobre">Sobre Nós</a></li>
-                </ul>
+            <nav class="nav" aria-label="Navegação principal">
+                <a class="nav__link" href="#top" data-scroll-top>Início</a>
+                <a class="nav__link" href="#sobre">Sobre</a>
+                <a class="nav__link" href="#podcasts">Podcasts</a>
+                <a class="nav__link" href="#contato">Contato</a>
             </nav>
         </div>
     </header>
 
-    <main>
-        <section id="player" class="player-section">
-            <div class="player-container">
-                <img src="imagens/logo.png" alt="Logo JohnRadioWeb" class="main-player-logo">
-                <h2>No Ar Agora</h2>
-                <p id="current-song">O melhor da música você ouve aqui!</p>
-                
-                <audio id="audio-player" preload="metadata" crossOrigin="anonymous"></audio>
+    <main id="conteudo" tabindex="-1">
 
-                <canvas id="visualizer"></canvas>
+        <!-- ===== HERO ===== -->
+        <section class="hero">
+            <div class="hero__glow" aria-hidden="true"></div>
+            <div class="hero__grid">
 
-                <div class="controls">
-                    <button id="play-pause-btn" class="play-btn">
-                        <i class="fas fa-play"></i>
-                    </button>
-                    <div class="volume-control">
-                        <button id="mute-btn" aria-label="Silenciar">
-                            <i class="fas fa-volume-up"></i>
-                        </button>
-                        <button id="vol-down-btn" aria-label="Diminuir volume">
-                            <i class="fas fa-minus"></i>
-                        </button>
-                        <button id="vol-up-btn" aria-label="Aumentar volume">
-                            <i class="fas fa-plus"></i>
-                        </button>
+                <div class="hero__text">
+                    <p class="badge">
+                        <span class="badge__dot" aria-hidden="true"></span>
+                        Rádio digital · Ao vivo 24h
+                    </p>
+                    <h1 class="hero__title">Música sem<br><span>fronteiras</span></h1>
+                    <p class="hero__lead">Curadoria profissional e amor pela música, no ar 24 horas por dia. Aperte o play e ouça o melhor de todos os gêneros, sem parar.</p>
+                    <div class="hero__actions">
+                        <a class="btn btn--outline" href="#contato">Fale com a gente</a>
                     </div>
                 </div>
+
+                <div class="hero__card-wrap">
+                    <div class="player-card">
+
+                        <p class="status">
+                            <span class="status__dot" aria-hidden="true"></span>
+                            <span class="status__label" data-status-label>Pausado</span>
+                        </p>
+
+                        <div class="player-card__art">
+                            <span class="player-card__glow" aria-hidden="true"></span>
+                            <img src="imagens/jrw-simbolo-laranja.svg" alt="John Radio Web" width="168" height="168">
+                        </div>
+
+                        <button class="btn btn--primary btn--block" type="button" data-play-toggle aria-pressed="false">
+                            <svg class="icon icon--play" aria-hidden="true"><use href="#i-play"></use></svg>
+                            <svg class="icon icon--pause" aria-hidden="true"><use href="#i-pause"></use></svg>
+                            <span class="only-paused">Ouvir agora</span>
+                            <span class="only-playing">Pausar</span>
+                        </button>
+
+                        <div class="volume">
+                            <p class="volume__label" id="vol-label-card">Volume</p>
+                            <div class="volume__row">
+                                <button class="icon-btn icon-btn--lg" type="button" data-vol-down aria-label="Diminuir volume">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg>
+                                </button>
+                                <div class="volume__meter">
+                                    <div class="volume__track" data-vol-track role="progressbar" aria-labelledby="vol-label-card" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 por cento" tabindex="0">
+                                        <span class="volume__fill" data-vol-fill></span>
+                                    </div>
+                                    <p class="volume__value" data-vol-value>50%</p>
+                                </div>
+                                <button class="icon-btn icon-btn--lg" type="button" data-vol-up aria-label="Aumentar volume">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
             </div>
         </section>
 
-        <section id="sobre" class="content-section">
+        <!-- ===== SOBRE ===== -->
+        <section class="section" id="sobre">
             <div class="container">
-                <h2>Nossa programação musical</h2>
-                <p>
-                    Na JOHN RÁDIO WEB, a diversidade musical é nossa marca registrada. Oferecemos uma seleção cuidadosa que transita por diferentes estilos e épocas, garantindo que sempre haja algo especial tocando para você. Nossa programação é pensada para emocionar, entreter e surpreender a cada momento.
-                </p>
+                <div class="section__head">
+                    <p class="eyebrow">Sobre a rádio</p>
+                    <h2 class="section__title">Uma rádio digital feita para todo mundo</h2>
+                    <p class="section__lead">Do clássico ao contemporâneo, do nacional ao internacional. Aqui você encontra a companhia certa para cada momento do seu dia.</p>
+                </div>
 
-                <div class="features-grid">
-                    <div class="feature-box">
-                        <h3>Variedade de Gêneros</h3>
-                        <p>Do jazz ao rock, do samba ao reggae. Navegamos por todos os estilos musicais para garantir que sua playlist nunca seja monótona e sempre surpreenda.</p>
-                    </div>
-                    <div class="feature-box">
-                        <h3>Artistas em Destaque</h3>
-                        <p>Destacamos tanto talentos nacionais quanto estrelas internacionais em alta. Acompanhe os lançamentos mais quentes e redescubra clássicos inesquecíveis que marcaram gerações.</p>
-                    </div>
-                    <div class="feature-box">
-                        <h3>Programas Especiais</h3>
-                        <p>Curadoria temática refinada com programas exclusivos e participações de convidados especiais. Cada programa é uma jornada musical única, criada com carinho para os verdadeiros amantes da boa música.</p>
-                    </div>
+                <div class="cards">
+                    <article class="card">
+                        <div class="card__icon"><svg class="icon icon--34" aria-hidden="true"><use href="#i-music"></use></svg></div>
+                        <h3 class="card__title">Variedade de gêneros</h3>
+                        <p class="card__text">MPB, rock, pop, soul, sertanejo e muito mais. Uma programação que atravessa décadas e estilos, sem repetição cansativa.</p>
+                    </article>
+                    <article class="card">
+                        <div class="card__icon"><svg class="icon icon--34" aria-hidden="true"><use href="#i-person"></use></svg></div>
+                        <h3 class="card__title">Artistas em destaque</h3>
+                        <p class="card__text">Grandes nomes e novos talentos lado a lado. Toda semana damos espaço a quem faz a música que você ama acontecer.</p>
+                    </article>
+                    <article class="card">
+                        <div class="card__icon"><svg class="icon icon--34" aria-hidden="true"><use href="#i-mic"></use></svg></div>
+                        <h3 class="card__title">Programas especiais</h3>
+                        <p class="card__text">Entrevistas, sessões ao vivo e especiais temáticos com apresentação profissional. Momentos únicos, só na John Radio Web.</p>
+                    </article>
                 </div>
             </div>
         </section>
+
+        <!-- ===== PODCASTS ===== -->
+        <section class="section section--podcasts" id="podcasts">
+            <div class="container">
+                <div class="section__head">
+                    <p class="eyebrow">Podcasts &amp; vídeos</p>
+                    <h2 class="section__title">Episódios no YouTube</h2>
+                    <p class="section__lead">Estamos preparando os primeiros episódios do canal da John Radio Web: entrevistas, sessões ao vivo e especiais temáticos.</p>
+                </div>
+
+                <div class="embreve">
+                    <span class="embreve__icone"><svg class="icon icon--36" aria-hidden="true"><use href="#i-video"></use></svg></span>
+                    <p class="embreve__titulo">Em breve...</p>
+                    <p class="embreve__texto">Assim que o canal estiver no ar, os episódios mais recentes aparecem aqui automaticamente. Enquanto isso, fale com a gente no WhatsApp para não perder a estreia.</p>
+                    <a class="btn btn--outline" href="#contato">Falar com a gente</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CONTATO ===== -->
+        <section class="section" id="contato">
+            <div class="container">
+                <div class="section__head">
+                    <p class="eyebrow">Contato</p>
+                    <h2 class="section__title">Fale com a gente</h2>
+                    <p class="section__lead">Peça sua música, mande um recado ou tire suas dúvidas. Preferimos o WhatsApp — é o jeito mais rápido de falar conosco.</p>
+                </div>
+
+                <div class="contatos">
+                    <a class="contato contato--whatsapp contato--destaque" href="https://wa.me/5582993711135?text=Ol%C3%A1" target="_blank" rel="noopener">
+                        <div class="contato__top">
+                            <span class="contato__icon"><svg class="icon icon--36" aria-hidden="true"><use href="#i-whatsapp"></use></svg></span>
+                            <span class="contato__badge">Canal principal</span>
+                        </div>
+                        <div>
+                            <h3 class="contato__title">WhatsApp</h3>
+                            <p class="contato__desc">Fale com a gente agora mesmo</p>
+                            <p class="contato__valor">(82) 9 9371-1135</p>
+                        </div>
+                        <span class="contato__acao">
+                            Chamar agora
+                            <svg class="icon icon--24" aria-hidden="true"><use href="#i-seta"></use></svg>
+                        </span>
+                    </a>
+
+                    <a class="contato contato--instagram" href="https://www.instagram.com/johnradioweb/" target="_blank" rel="noopener">
+                        <span class="contato__icon"><svg class="icon icon--34" aria-hidden="true"><use href="#i-instagram"></use></svg></span>
+                        <div>
+                            <h3 class="contato__title">Instagram</h3>
+                            <p class="contato__desc">Acompanhe os bastidores</p>
+                            <p class="contato__valor">@johnradioweb</p>
+                        </div>
+                        <span class="contato__acao">
+                            Abrir Instagram
+                            <svg class="icon icon--24" aria-hidden="true"><use href="#i-seta"></use></svg>
+                        </span>
+                    </a>
+
+                    <a class="contato contato--email" href="mailto:john@biguturismo.com.br">
+                        <span class="contato__icon"><svg class="icon icon--34" aria-hidden="true"><use href="#i-mail"></use></svg></span>
+                        <div>
+                            <h3 class="contato__title">E-mail</h3>
+                            <p class="contato__desc">Para parcerias e recados</p>
+                            <p class="contato__valor">john@biguturismo.com.br</p>
+                        </div>
+                        <span class="contato__acao">
+                            Enviar e-mail
+                            <svg class="icon icon--24" aria-hidden="true"><use href="#i-seta"></use></svg>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <footer>
-        <div class="container">
-            <div class="social-links">
-                <a href="https://www.instagram.com/johnradioweb/" target="_blank" class="btn-instagram" aria-label="Instagram">
-                    <i class="fab fa-instagram"></i>
-                </a>
-                <a href="https://wa.me/5582993711135?text=Ol%C3%A1" target="_blank" class="btn-whatsapp" aria-label="WhatsApp">
-                    <i class="fab fa-whatsapp"></i>
-                </a>
-                <a href="mailto:john@biguturismo.com.br" class="btn-email" aria-label="E-mail">
-                    <i class="fas fa-envelope"></i>
-                </a>
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="container footer__inner">
+            <div class="footer__brand">
+                <img class="footer__logo" src="imagens/jrw-horizontal-branco.png" alt="John Radio Web" width="739" height="151">
+                <p class="footer__tagline">Música sem fronteiras</p>
             </div>
-
-            <div class="footer-links">
-                <p>&copy; 2025 JohnRadioWeb. Todos os direitos reservados.</p>
-                <a href="#politica" id="open-modal-btn">Termos e Privacidade</a>
+            <div class="footer__links">
+                <button class="footer__link" type="button" data-open-modal="politica">Política de Privacidade</button>
+                <button class="footer__link" type="button" data-open-modal="termos">Termos de Uso</button>
             </div>
         </div>
+        <p class="container footer__copy">&copy; 2026 John Radio Web. Todos os direitos reservados.</p>
     </footer>
 
-    <div id="privacy-modal" class="modal">
-        <div class="modal-content">
-            <span class="close-btn">&times;</span>
-            
-            <div class="modal-nav">
-                <button class="tab-btn active" data-tab="politica">Política de Privacidade</button>
-                <button class="tab-btn" data-tab="termos">Termos de Uso</button>
+    <!-- ===== PLAYER FIXO ===== -->
+    <div class="playerbar">
+        <div class="playerbar__row">
+
+            <button class="round-btn" type="button" data-play-toggle aria-pressed="false">
+                <svg class="icon icon--28 icon--play" aria-hidden="true"><use href="#i-play"></use></svg>
+                <svg class="icon icon--28 icon--pause" aria-hidden="true"><use href="#i-pause"></use></svg>
+            </button>
+
+            <div class="playerbar__info">
+                <img class="playerbar__mark" src="imagens/jrw-simbolo-laranja.svg" alt="" width="56" height="56">
+                <div class="playerbar__meta">
+                    <p class="status status--sm">
+                        <span class="status__dot" aria-hidden="true"></span>
+                        <span class="status__label" data-status-label>Pausado</span>
+                    </p>
+                    <p class="playerbar__program" data-program>Programação John Radio Web</p>
+                </div>
             </div>
 
-            <div class="modal-body">
-                <div id="politica-content" class="content-panel active">
-                    <h3>Política de Privacidade</h3>
-                    <p><strong>
+            <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
-📜 Política de Privacidade — John Rádio Web<br>
-<br>
-Última atualização: 13 de outubro de 2025<br>
-<br>
-A John Rádio Web valoriza a sua privacidade e está comprometida em proteger os dados pessoais de seus ouvintes, visitantes e parceiros. Esta Política de Privacidade explica como coletamos, usamos e protegemos suas informações ao interagir com nosso site, aplicativo, redes sociais e demais canais digitais.<br>
-<br>
-🔍 1. Coleta de informações<br>
-<br>
-Podemos coletar informações de duas formas:<br>
-
-a) Informações fornecidas pelo usuário:<br>
-	•	Nome, e-mail, número de telefone ou outras informações fornecidas voluntariamente ao se cadastrar em newsletters, promoções ou formulários de contato.<br>
-<br>
-b) Informações coletadas automaticamente:<br>
-	•	Dados de acesso (como IP, navegador, sistema operacional e data/hora de visita).<br>
-	•	Cookies e tecnologias semelhantes que nos ajudam a entender o comportamento de navegação e a melhorar a experiência do usuário.<br>
-
-<br>
-
-🎧 2. Uso das informações<br>
-<br>
-As informações coletadas são utilizadas para:<br>
-	•	Melhorar a experiência do ouvinte e personalizar o conteúdo da rádio;<br>
-	•	Enviar novidades, promoções e informações sobre a programação;<br>
-	•	Garantir a segurança e o bom funcionamento do site e dos aplicativos;<br>
-	•	Cumprir obrigações legais ou regulatórias.<br>
-<br>
-
-
-🚫 3. Compartilhamento de dados<br>
-<br>
-A John Rádio Web não vende nem compartilha seus dados pessoais com terceiros, exceto:<br>
-	•	Quando necessário para a prestação de serviços (por exemplo, empresas de hospedagem ou ferramentas de envio de e-mail);<br>
-	•	Quando exigido por lei ou por autoridade competente.<br>
-<br>
-Todos os parceiros e fornecedores são obrigados a seguir padrões rigorosos de segurança e confidencialidade.<br>
-
-<br>
-
-🔒 4. Segurança das informações<br>
-<br>
-Adotamos medidas técnicas e administrativas para proteger seus dados contra acesso não autorizado, perda, uso indevido ou divulgação indevida.<br>
-Apesar de nossos esforços, nenhum sistema é completamente seguro — por isso recomendamos que o usuário também adote boas práticas de segurança online.<br>
-
-<br>
-
-⚙ 5. Cookies e tecnologias similares<br>
-<br>
-Utilizamos cookies para melhorar o desempenho do site e personalizar sua experiência.<br>
-Você pode configurar seu navegador para recusar cookies, mas isso pode limitar algumas funcionalidades do site.<br>
-
-<br>
-
-📬 6. Direitos do usuário<br>
-<br>
-De acordo com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018), você tem o direito de:<br>
-	•	Acessar, corrigir ou excluir suas informações pessoais;<br>
-	•	Revogar o consentimento para o uso de seus dados;<br>
-	•	Solicitar informações sobre como seus dados são tratados.<br>
-<br>
-Esses pedidos podem ser feitos pelo e-mail: contato@johnradioweb.com<br>
-
-<br>
-
-🌐 7. Links externos<br>
-<br>
-Nosso site pode conter links para outros sites.<br>
-A John Rádio Web não se responsabiliza pelas práticas de privacidade desses sites externos. Recomendamos que o usuário leia as políticas de cada serviço visitado.<br>
-
-<br>
-
-🔄 8. Alterações nesta Política<br>
-<br>
-Podemos atualizar esta Política de Privacidade periodicamente.<br>
-A data da última atualização será sempre indicada no topo do documento.<br>
-Ao continuar usando nossos serviços após qualquer mudança, o usuário concorda com os novos termos.<br>
-
-<br>
-
-📞 9. Contato<br>
-<br>
-Em caso de dúvidas, sugestões ou solicitações relacionadas à privacidade, entre em contato conosco:<br>
-+ 55 (82)99371-1135(Whatsapp)</strong></p><br>
+            <div class="playerbar__volume">
+                <button class="icon-btn" type="button" data-vol-down aria-label="Diminuir volume">
+                    <svg class="icon icon--24" aria-hidden="true"><use href="#i-minus"></use></svg>
+                </button>
+                <div class="volume__meter">
+                    <div class="volume__track" data-vol-track role="progressbar" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 por cento" tabindex="0">
+                        <span class="volume__fill" data-vol-fill></span>
+                    </div>
+                    <p class="volume__value volume__value--sm" data-vol-value>50%</p>
                 </div>
+                <button class="icon-btn" type="button" data-vol-up aria-label="Aumentar volume">
+                    <svg class="icon icon--24" aria-hidden="true"><use href="#i-plus"></use></svg>
+                </button>
+            </div>
 
-                <div id="termos-content" class="content-panel">
-                    <h3>Termos de Uso</h3>
-                    <p><strong>📑 Termos de Uso — John Rádio Web<br>
-<br>
-Última atualização: 13 de outubro de 2025<br>
-<br>
-Bem-vindo à John Rádio Web — uma rádio online dedicada a oferecer música de qualidade, entretenimento e conteúdo cultural.<br>
-Ao acessar ou utilizar nosso site, aplicativo ou qualquer outro serviço digital da John Rádio Web, você concorda integralmente com os presentes Termos de Uso.<br>
-<br>
-Por favor, leia este documento com atenção. Caso não concorde com algum dos termos aqui descritos, recomendamos que não utilize nossos serviços.<br>
+        </div>
+    </div>
 
-<br>
+    <audio id="audio-player" preload="none"></audio>
 
-🎧 1. Aceitação dos Termos<br>
-<br>
-O uso da John Rádio Web implica na aceitação plena e irrevogável dos presentes Termos de Uso e de nossa Política de Privacidade.<br>
-Esses termos podem ser atualizados a qualquer momento, e o uso contínuo dos serviços após alterações significa que você concorda com a versão mais recente.<br>
+    <!-- ===== MODAL: POLÍTICA E TERMOS ===== -->
+    <div class="modal" id="privacy-modal" hidden>
+        <div class="modal__backdrop" data-close-modal></div>
+        <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <button class="modal__close" type="button" data-close-modal aria-label="Fechar">&times;</button>
+            <h2 class="modal__title" id="modal-title">Política e Termos</h2>
 
-<br>
+            <div class="modal__tabs" role="tablist">
+                <button class="modal__tab" type="button" role="tab" data-tab="politica" id="tab-politica" aria-controls="panel-politica" aria-selected="true">Política de Privacidade</button>
+                <button class="modal__tab" type="button" role="tab" data-tab="termos" id="tab-termos" aria-controls="panel-termos" aria-selected="false">Termos de Uso</button>
+            </div>
 
-🌐 2. Serviços Oferecidos<br>
-<br>
-A John Rádio Web oferece ao público:<br>
-	•	Transmissão de áudio online (streaming de rádio);<br>
-	•	Programas musicais, entrevistas e podcasts;<br>
-	•	Divulgação de eventos, artistas e parceiros;<br>
-	•	Conteúdo informativo em blogs, redes sociais e boletins eletrônicos.<br>
-<br>
-O acesso é gratuito, mas alguns serviços adicionais (como promoções, sorteios ou acesso antecipado a conteúdo exclusivo) podem exigir cadastro ou inscrição.<br>
+            <div class="modal__body">
 
-<br>
+                <section class="panel" id="panel-politica" role="tabpanel" aria-labelledby="tab-politica" tabindex="0">
+                    <h3>Política de Privacidade — John Rádio Web</h3>
+                    <p class="panel__date">Última atualização: 13 de outubro de 2025</p>
+                    <p>A John Rádio Web valoriza a sua privacidade e está comprometida em proteger os dados pessoais de seus ouvintes, visitantes e parceiros. Esta Política de Privacidade explica como coletamos, usamos e protegemos suas informações ao interagir com nosso site, aplicativo, redes sociais e demais canais digitais.</p>
 
-🧾 3. Uso Responsável<br>
-<br>
-O usuário compromete-se a:<br>
-	•	Utilizar os serviços da John Rádio Web apenas para fins pessoais e não comerciais;<br>
-	•	Não copiar, redistribuir ou retransmitir o conteúdo da rádio sem autorização prévia;<br>
-	•	Não realizar práticas que possam danificar, sobrecarregar ou comprometer o funcionamento do site, servidor ou aplicativo;<br>
-	•	Não publicar, enviar ou transmitir qualquer conteúdo ilegal, ofensivo, discriminatório, difamatório ou que viole direitos de terceiros.<br>
+                    <h4>1. Coleta de informações</h4>
+                    <p>Podemos coletar informações de duas formas:</p>
+                    <p><strong>a) Informações fornecidas pelo usuário:</strong></p>
+                    <ul>
+                        <li>Nome, e-mail, número de telefone ou outras informações fornecidas voluntariamente ao se cadastrar em newsletters, promoções ou formulários de contato.</li>
+                    </ul>
+                    <p><strong>b) Informações coletadas automaticamente:</strong></p>
+                    <ul>
+                        <li>Dados de acesso (como IP, navegador, sistema operacional e data/hora de visita).</li>
+                        <li>Cookies e tecnologias semelhantes que nos ajudam a entender o comportamento de navegação e a melhorar a experiência do usuário.</li>
+                    </ul>
 
-<br>
+                    <h4>2. Uso das informações</h4>
+                    <p>As informações coletadas são utilizadas para:</p>
+                    <ul>
+                        <li>Melhorar a experiência do ouvinte e personalizar o conteúdo da rádio;</li>
+                        <li>Enviar novidades, promoções e informações sobre a programação;</li>
+                        <li>Garantir a segurança e o bom funcionamento do site e dos aplicativos;</li>
+                        <li>Cumprir obrigações legais ou regulatórias.</li>
+                    </ul>
 
-📻 4. Direitos Autorais e Propriedade Intelectual<br>
-<br>
-Todo o conteúdo transmitido pela John Rádio Web — incluindo músicas, programas, locuções, vinhetas, logotipos, textos e imagens — é protegido por leis de direitos autorais e de propriedade intelectual.<br>
-<br>
-A reprodução, distribuição ou uso não autorizado é expressamente proibida.<br>
-O uso de trechos de programação ou marca da rádio requer autorização formal por escrito.<br>
+                    <h4>3. Compartilhamento de dados</h4>
+                    <p>A John Rádio Web não vende nem compartilha seus dados pessoais com terceiros, exceto:</p>
+                    <ul>
+                        <li>Quando necessário para a prestação de serviços (por exemplo, empresas de hospedagem ou ferramentas de envio de e-mail);</li>
+                        <li>Quando exigido por lei ou por autoridade competente.</li>
+                    </ul>
+                    <p>Todos os parceiros e fornecedores são obrigados a seguir padrões rigorosos de segurança e confidencialidade.</p>
 
-<br>
+                    <h4>4. Segurança das informações</h4>
+                    <p>Adotamos medidas técnicas e administrativas para proteger seus dados contra acesso não autorizado, perda, uso indevido ou divulgação indevida. Apesar de nossos esforços, nenhum sistema é completamente seguro — por isso recomendamos que o usuário também adote boas práticas de segurança online.</p>
 
-💬 5. Conteúdo de Terceiros<br>
-<br>
-A John Rádio Web pode veicular conteúdos, anúncios, links e músicas de terceiros.<br>
-Não somos responsáveis por informações, produtos ou serviços oferecidos em sites externos, nem pelo conteúdo de parceiros, anunciantes ou plataformas de streaming vinculadas.<br>
+                    <h4>5. Cookies e tecnologias similares</h4>
+                    <p>Utilizamos cookies para melhorar o desempenho do site e personalizar sua experiência. Você pode configurar seu navegador para recusar cookies, mas isso pode limitar algumas funcionalidades do site.</p>
 
-<br>
+                    <h4>6. Direitos do usuário</h4>
+                    <p>De acordo com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018), você tem o direito de:</p>
+                    <ul>
+                        <li>Acessar, corrigir ou excluir suas informações pessoais;</li>
+                        <li>Revogar o consentimento para o uso de seus dados;</li>
+                        <li>Solicitar informações sobre como seus dados são tratados.</li>
+                    </ul>
+                    <p>Esses pedidos podem ser feitos pelo e-mail: <a href="mailto:contato@johnradioweb.com">contato@johnradioweb.com</a></p>
 
-🔒 6. Privacidade e Dados Pessoais<br>
-<br>
-O tratamento dos dados coletados dos ouvintes e visitantes segue rigorosamente as diretrizes da Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).<br>
-Para mais informações, consulte nossa [Política de Privacidade], disponível em nosso site.<br>
+                    <h4>7. Links externos</h4>
+                    <p>Nosso site pode conter links para outros sites. A John Rádio Web não se responsabiliza pelas práticas de privacidade desses sites externos. Recomendamos que o usuário leia as políticas de cada serviço visitado.</p>
 
-<br>
+                    <h4>8. Alterações nesta Política</h4>
+                    <p>Podemos atualizar esta Política de Privacidade periodicamente. A data da última atualização será sempre indicada no topo do documento. Ao continuar usando nossos serviços após qualquer mudança, o usuário concorda com os novos termos.</p>
 
-⚠ 7. Limitação de Responsabilidade<br>
-<br>
-A John Rádio Web não se responsabiliza por:<br>
-	•	Interrupções temporárias no serviço causadas por problemas técnicos, manutenção ou falhas de rede;<br>
-	•	Danos causados por uso inadequado da plataforma;<br>
-	•	Conteúdos gerados por terceiros transmitidos ou veiculados pela rádio.<br>
-<br>
-O uso dos serviços é de responsabilidade exclusiva do usuário.<br>
+                    <h4>9. Contato</h4>
+                    <p>Em caso de dúvidas, sugestões ou solicitações relacionadas à privacidade, entre em contato conosco:<br>
+                    <a href="https://wa.me/5582993711135?text=Ol%C3%A1" target="_blank" rel="noopener">+55 (82) 9 9371-1135 (WhatsApp)</a></p>
+                </section>
 
-<br>
+                <section class="panel" id="panel-termos" role="tabpanel" aria-labelledby="tab-termos" tabindex="0" hidden>
+                    <h3>Termos de Uso — John Rádio Web</h3>
+                    <p class="panel__date">Última atualização: 13 de outubro de 2025</p>
+                    <p>Bem-vindo à John Rádio Web — uma rádio online dedicada a oferecer música de qualidade, entretenimento e conteúdo cultural. Ao acessar ou utilizar nosso site, aplicativo ou qualquer outro serviço digital da John Rádio Web, você concorda integralmente com os presentes Termos de Uso.</p>
+                    <p>Por favor, leia este documento com atenção. Caso não concorde com algum dos termos aqui descritos, recomendamos que não utilize nossos serviços.</p>
 
-📬 8. Comunicações e Contato<br>
-<br>
-Ao entrar em contato com a John Rádio Web, você autoriza o envio de respostas, newsletters ou notificações relacionadas à rádio.<br>
-Você pode cancelar o recebimento de e-mails promocionais a qualquer momento.<br>
-<br>
-📧 Contato: contato@johnradioweb.com<br>
+                    <h4>1. Aceitação dos Termos</h4>
+                    <p>O uso da John Rádio Web implica na aceitação plena e irrevogável dos presentes Termos de Uso e de nossa Política de Privacidade. Esses termos podem ser atualizados a qualquer momento, e o uso contínuo dos serviços após alterações significa que você concorda com a versão mais recente.</p>
 
-<br>
+                    <h4>2. Serviços Oferecidos</h4>
+                    <p>A John Rádio Web oferece ao público:</p>
+                    <ul>
+                        <li>Transmissão de áudio online (streaming de rádio);</li>
+                        <li>Programas musicais, entrevistas e podcasts;</li>
+                        <li>Divulgação de eventos, artistas e parceiros;</li>
+                        <li>Conteúdo informativo em blogs, redes sociais e boletins eletrônicos.</li>
+                    </ul>
+                    <p>O acesso é gratuito, mas alguns serviços adicionais (como promoções, sorteios ou acesso antecipado a conteúdo exclusivo) podem exigir cadastro ou inscrição.</p>
 
-🔄 9. Alterações dos Termos<br>
-<br>
-A John Rádio Web reserva-se o direito de alterar, atualizar ou suspender partes destes Termos a qualquer momento, sem aviso prévio.<br>
-A versão mais recente estará sempre disponível em nosso site.<br>
+                    <h4>3. Uso Responsável</h4>
+                    <p>O usuário compromete-se a:</p>
+                    <ul>
+                        <li>Utilizar os serviços da John Rádio Web apenas para fins pessoais e não comerciais;</li>
+                        <li>Não copiar, redistribuir ou retransmitir o conteúdo da rádio sem autorização prévia;</li>
+                        <li>Não realizar práticas que possam danificar, sobrecarregar ou comprometer o funcionamento do site, servidor ou aplicativo;</li>
+                        <li>Não publicar, enviar ou transmitir qualquer conteúdo ilegal, ofensivo, discriminatório, difamatório ou que viole direitos de terceiros.</li>
+                    </ul>
 
-<br>
+                    <h4>4. Direitos Autorais e Propriedade Intelectual</h4>
+                    <p>Todo o conteúdo transmitido pela John Rádio Web — incluindo músicas, programas, locuções, vinhetas, logotipos, textos e imagens — é protegido por leis de direitos autorais e de propriedade intelectual.</p>
+                    <p>A reprodução, distribuição ou uso não autorizado é expressamente proibida. O uso de trechos de programação ou marca da rádio requer autorização formal por escrito.</p>
 
-⚖ 10. Legislação Aplicável<br>
-<br>
-Estes Termos de Uso são regidos pelas leis da República Federativa do Brasil, especialmente pelo Marco Civil da Internet (Lei nº 12.965/2014) e pela LGPD (Lei nº 13.709/2018).<br>
-Qualquer controvérsia será resolvida no foro da comarca onde está sediada a John Rádio Web.</strong></p>
-                </div>
+                    <h4>5. Conteúdo de Terceiros</h4>
+                    <p>A John Rádio Web pode veicular conteúdos, anúncios, links e músicas de terceiros. Não somos responsáveis por informações, produtos ou serviços oferecidos em sites externos, nem pelo conteúdo de parceiros, anunciantes ou plataformas de streaming vinculadas.</p>
+
+                    <h4>6. Privacidade e Dados Pessoais</h4>
+                    <p>O tratamento dos dados coletados dos ouvintes e visitantes segue rigorosamente as diretrizes da Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018). Para mais informações, consulte nossa <button class="link-inline" type="button" data-open-modal="politica">Política de Privacidade</button>, disponível em nosso site.</p>
+
+                    <h4>7. Limitação de Responsabilidade</h4>
+                    <p>A John Rádio Web não se responsabiliza por:</p>
+                    <ul>
+                        <li>Interrupções temporárias no serviço causadas por problemas técnicos, manutenção ou falhas de rede;</li>
+                        <li>Danos causados por uso inadequado da plataforma;</li>
+                        <li>Conteúdos gerados por terceiros transmitidos ou veiculados pela rádio.</li>
+                    </ul>
+                    <p>O uso dos serviços é de responsabilidade exclusiva do usuário.</p>
+
+                    <h4>8. Comunicações e Contato</h4>
+                    <p>Ao entrar em contato com a John Rádio Web, você autoriza o envio de respostas, newsletters ou notificações relacionadas à rádio. Você pode cancelar o recebimento de e-mails promocionais a qualquer momento.</p>
+                    <p>Contato: <a href="mailto:contato@johnradioweb.com">contato@johnradioweb.com</a></p>
+
+                    <h4>9. Alterações dos Termos</h4>
+                    <p>A John Rádio Web reserva-se o direito de alterar, atualizar ou suspender partes destes Termos a qualquer momento, sem aviso prévio. A versão mais recente estará sempre disponível em nosso site.</p>
+
+                    <h4>10. Legislação Aplicável</h4>
+                    <p>Estes Termos de Uso são regidos pelas leis da República Federativa do Brasil, especialmente pelo Marco Civil da Internet (Lei nº 12.965/2014) e pela LGPD (Lei nº 13.709/2018). Qualquer controvérsia será resolvida no foro da comarca onde está sediada a John Rádio Web.</p>
+                </section>
+
             </div>
         </div>
     </div>
 
-    <script src="js/script.js"></script>
     <script src="js/config.js"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>
