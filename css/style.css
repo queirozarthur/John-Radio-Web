@@ -304,28 +304,13 @@ body.is-playing .only-playing {
 .brand {
     display: flex;
     align-items: center;
-    gap: 14px;
-    color: var(--branco);
 }
 
-.brand:hover {
-    color: var(--branco);
-}
-
-.brand__mark {
-    width: 52px;
-    height: 52px;
-}
-
-.brand__name {
-    font-size: 24px;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1;
-}
-
-.brand__name strong {
-    font-weight: 800;
+/* lockup horizontal oficial (símbolo + assinatura) — altura manda, largura segue */
+.brand__logo {
+    display: block;
+    width: auto;
+    height: 46px;
 }
 
 .nav {
@@ -563,6 +548,14 @@ body.is-playing .status__dot {
     cursor: pointer;
 }
 
+/* área de toque bem maior que o traço visível — o traço tem 10~14px de altura,
+   pequeno demais para o dedo. O clique continua sendo lido pelo .volume__track. */
+.volume__track::after {
+    content: '';
+    position: absolute;
+    inset: -15px 0;
+}
+
 .volume__fill {
     position: absolute;
     left: 0;
@@ -657,6 +650,56 @@ body.is-playing .status__dot {
     font-size: 19px;
     font-weight: 500;
     line-height: 1.55;
+}
+
+/* ----- Podcasts: estado "em breve" ----- */
+
+.section--podcasts {
+    background: linear-gradient(180deg, rgba(255, 73, 28, 0.06), rgba(0, 0, 0, 0) 40%);
+}
+
+.embreve {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 56px 32px;
+    text-align: center;
+    background: var(--superficie);
+    /* tracejado sinaliza espaço reservado, não conteúdo que falhou */
+    border: 2px dashed rgba(255, 73, 28, 0.35);
+    border-radius: 20px;
+}
+
+.embreve__icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    background: rgba(255, 73, 28, 0.16);
+    color: var(--laranja);
+}
+
+.embreve__titulo {
+    font-size: clamp(28px, 3.4vw, 36px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--laranja);
+}
+
+.embreve__texto {
+    max-width: 460px;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.55;
+}
+
+.embreve .btn {
+    margin-top: 12px;
 }
 
 /* ----- Cards de contato ----- */
@@ -784,19 +827,15 @@ body.is-playing .status__dot {
 
 .footer__brand {
     display: flex;
-    align-items: center;
-    gap: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
 }
 
-.footer__brand img {
-    width: 44px;
-    height: 44px;
-}
-
-.footer__name {
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 1.1;
+.footer__logo {
+    display: block;
+    width: auto;
+    height: 40px;
 }
 
 .footer__tagline {
@@ -878,7 +917,6 @@ body.is-playing .status__dot {
     flex: none;
     width: 56px;
     height: 56px;
-    border-radius: 12px;
 }
 
 .playerbar__meta {
@@ -1135,17 +1173,36 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
 
 @media (max-width: 720px) {
     :root {
-        --playerbar-espaco: 104px;
+        /* barra do player em duas linhas: 64 (play) + 8 + 52 (volume) + paddings */
+        --playerbar-espaco: 156px;
     }
 
     body {
         font-size: 18px;
     }
 
+    /* Header solto no celular. Grudado no topo ele ocuparia ~170px (a nav
+       quebra em duas linhas) e, junto com o player fixo, comeria metade da
+       tela. Aqui ele rola junto e a tela inteira fica para o conteúdo — o
+       player, que é o controle essencial, continua fixo. */
+    .header {
+        position: static;
+    }
+
+    /* sem header fixo não é preciso reservar espaço ao pular para as âncoras */
+    .hero,
+    .section {
+        scroll-margin-top: 16px;
+    }
+
     .header__inner {
         flex-wrap: wrap;
         gap: 10px;
         padding: 12px 18px;
+    }
+
+    .brand__logo {
+        height: 38px;
     }
 
     .nav {
@@ -1171,6 +1228,13 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
         font-size: 20px;
     }
 
+    /* texto um pouco menor evita quebra feia dentro do botão; a altura de
+       64px (o que importa para o toque) fica intacta */
+    .btn {
+        font-size: 20px;
+        padding: 0 22px;
+    }
+
     .section {
         padding: 56px 0;
     }
@@ -1187,24 +1251,28 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
         padding: 28px 24px;
     }
 
+    .embreve {
+        padding: 40px 22px;
+    }
+
     .footer__inner {
         flex-direction: column;
         align-items: flex-start;
     }
 
+    /* Player em DUAS linhas. Em uma linha só, os itens de largura fixa
+       (play 64 + botões 52+52 + barra) consomem ~270px e sobram ~64px para o
+       status e o nome do programa, que precisam de ~120px — daí o conteúdo
+       sumir. Empilhado, tudo aparece inteiro e os alvos seguem grandes. */
     .playerbar__row {
-        gap: 12px;
+        flex-wrap: wrap;
+        gap: 8px 12px;
         padding: 10px 14px;
     }
 
-    /* equalizer e valor % saem para caber o essencial */
-    .eq,
-    .playerbar__volume .volume__value {
-        display: none;
-    }
-
-    .playerbar__volume .volume__meter {
-        width: 88px;
+    /* linha 1: play + identificação */
+    .playerbar__info {
+        flex: 1 1 auto;
     }
 
     .playerbar__mark {
@@ -1216,6 +1284,26 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
         font-size: 17px;
     }
 
+    /* equalizer é decorativo — sai para não disputar espaço */
+    .eq {
+        display: none;
+    }
+
+    /* linha 2: volume ocupando a largura toda, com o % de volta */
+    .playerbar__volume {
+        flex: 1 0 100%;
+        gap: 14px;
+    }
+
+    .playerbar__volume .volume__meter {
+        flex: 1;
+        width: auto;
+    }
+
+    .playerbar__volume .volume__track {
+        height: 14px;
+    }
+
     .modal__dialog {
         padding: 24px 20px;
         max-height: 92vh;
@@ -1223,20 +1311,22 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
 }
 
 @media (max-width: 460px) {
-    /* prioridade: play + volume. A identidade textual cede espaço. */
-    .playerbar__info {
-        flex: 1 1 auto;
-    }
-
+    /* o símbolo sai para o nome do programa aparecer inteiro — a marca já
+       está no header e no card do hero */
     .playerbar__mark {
         display: none;
     }
 
-    .playerbar__volume {
-        gap: 8px;
+    .playerbar__row {
+        gap: 8px 10px;
+        padding: 10px 12px;
     }
 
-    .playerbar__volume .volume__meter {
-        width: 60px;
+    .playerbar__volume {
+        gap: 10px;
+    }
+
+    .nav__link {
+        padding: 14px 16px;
     }
 }

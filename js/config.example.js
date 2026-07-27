@@ -8,8 +8,9 @@
    ========================================================================== */
 
 window.JRW_CONFIG = {
-    /* URL da transmissão ao vivo (obrigatória para o player funcionar). */
-    streamUrl: '',
+    /* URL da transmissão ao vivo. Sobrescreve STREAM_URL_PADRAO do script.js.
+       Endpoint atual (Conecta Streaming, Shoutcast2 128 kbps): */
+    streamUrl: 'https://stm10.conectastreaming.com:7150/stream',
 
     /* Nome exibido na barra do player. Opcional. */
     programa: 'Programação John Radio Web'

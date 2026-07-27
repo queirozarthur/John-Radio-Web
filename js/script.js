@@ -8,8 +8,13 @@
 
     /* URL do stream. Pode vir de js/config.js (window.JRW_CONFIG.streamUrl)
        ou ser preenchida direto aqui — de qualquer forma ela fica visível no
-       navegador, então não há ganho em escondê-la. */
-    var STREAM_URL_PADRAO = '';
+       navegador, então não há ganho em escondê-la.
+
+       Endpoint de áudio do painel Conecta Streaming (Shoutcast2, 128 kbps).
+       https://player.conectastreaming.com/player-web/7150 é a *página* do
+       player; o áudio que o <audio> consome é o /stream abaixo. Precisa ser
+       HTTPS: um site em HTTPS não carrega áudio em HTTP (mixed content). */
+    var STREAM_URL_PADRAO = 'https://stm10.conectastreaming.com:7150/stream';
 
     var config = window.JRW_CONFIG || {};
     var STREAM_URL = config.streamUrl || STREAM_URL_PADRAO;
