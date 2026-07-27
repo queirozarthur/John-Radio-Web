@@ -710,6 +710,11 @@ body.is-playing .status__dot {
     gap: 24px;
 }
 
+/* Cards de contato = botões grandes.
+   Sem :hover de propósito: no celular ele não existe e, quando o navegador o
+   simula no toque, fica "grudado" depois do toque. A pista de que é clicável
+   é permanente (borda de 2px + barra de ação com seta), e o retorno do toque
+   vem do :active, que funciona igual no dedo e no mouse. */
 .contato {
     display: flex;
     flex-direction: column;
@@ -717,27 +722,75 @@ body.is-playing .status__dot {
     min-height: 220px;
     padding: 34px 32px;
     background: var(--superficie);
-    border: 1px solid var(--linha);
+    border: 2px solid rgba(255, 255, 255, 0.22);
     border-radius: 20px;
     color: var(--branco);
-    transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+    transition: transform .12s ease, background-color .12s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
+/* neutraliza o `a:hover` global (que tem especificidade maior que .contato):
+   sem isto o texto do card ficaria laranja no hover */
 .contato:hover {
-    border-color: rgba(255, 73, 28, 0.6);
     color: var(--branco);
-    transform: translateY(-3px);
 }
 
+.contato:active {
+    transform: scale(0.985);
+}
+
+/* Cor de cada canal. O card fica escuro e a cor entra no ícone, no valor e na
+   barra de ação — assim o texto corrido continua branco sobre #111 (9,2:1) em
+   vez de brigar com fundos coloridos claros. */
+.contato--whatsapp  { --canal: #25D366; }
+.contato--instagram { --canal: #E1306C; }
+.contato--email     { --canal: var(--laranja); }
+
+/* WhatsApp é o canal principal: destaque agora vem da borda e do brilho
+   verdes, já que o card deixou de ser um bloco sólido de cor */
 .contato--destaque {
-    background: var(--laranja);
-    border-color: var(--laranja);
-    box-shadow: 0 14px 34px rgba(255, 73, 28, 0.4);
+    border-color: rgba(37, 211, 102, 0.55);
+    box-shadow: 0 14px 34px rgba(37, 211, 102, 0.18);
 }
 
-.contato--destaque:hover {
-    background: var(--laranja-hover);
-    border-color: var(--laranja-hover);
+/* barra de ação: o elemento que faz o card ler como botão */
+.contato__acao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    min-height: 56px;
+    padding: 0 16px;
+    border-radius: 14px;
+    background: var(--canal);
+    border: 2px solid var(--canal);
+    color: var(--branco);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.contato__acao .icon {
+    color: currentColor;
+}
+
+/* O verde do WhatsApp com texto branco dá 1,98:1 — ilegível. Com texto preto
+   vai a 10,6:1, e é assim que a própria marca aplica esse verde. */
+.contato--whatsapp .contato__acao {
+    color: #000000;
+}
+
+/* degradê oficial do Instagram, parado no rosa: seguir até o laranja claro
+   derrubaria o contraste do texto branco para 2,7:1 */
+.contato--instagram .contato__icon,
+.contato--instagram .contato__acao {
+    background: linear-gradient(135deg, #833AB4 0%, #C13584 50%, #E1306C 100%);
+    border-color: #C13584;
+}
+
+.contato:active .contato__acao {
+    filter: brightness(1.12);
 }
 
 .contato__top {
@@ -747,6 +800,8 @@ body.is-playing .status__dot {
     gap: 16px;
 }
 
+/* ícone sólido na cor do canal com o glifo branco — é como cada uma dessas
+   marcas apresenta o próprio app */
 .contato__icon {
     display: flex;
     align-items: center;
@@ -755,19 +810,16 @@ body.is-playing .status__dot {
     width: 64px;
     height: 64px;
     border-radius: 16px;
-    background: rgba(255, 73, 28, 0.16);
-    color: var(--laranja);
-}
-
-.contato--destaque .contato__icon {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--canal);
     color: var(--branco);
 }
 
 .contato__badge {
     padding: 7px 12px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(37, 211, 102, 0.16);
+    border: 1px solid rgba(37, 211, 102, 0.5);
+    color: #25D366;
     font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -792,20 +844,18 @@ body.is-playing .status__dot {
     font-weight: 600;
 }
 
+/* o identificador também na cor do canal — 20px/700 conta como texto grande,
+   e todos passam de 4,2:1 sobre #111 */
 .contato__valor {
     font-size: 20px;
     font-weight: 700;
+    color: var(--canal);
     overflow-wrap: anywhere;
-}
-
-.contato__valor--laranja {
-    color: var(--laranja);
 }
 
 .contato--destaque .contato__valor {
     font-size: 22px;
     font-weight: 800;
-    color: var(--branco);
 }
 
 /* ==========================================================================
