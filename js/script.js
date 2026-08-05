@@ -1,6 +1,7 @@
 /* ==========================================================================
    John Radio Web — comportamento da home
-   Player de rádio ao vivo (sem autoplay) + modal de Política/Termos.
+   Player ao vivo (sem autoplay), parallax do banner, revelação no scroll
+   e modal de Política/Termos.
    ========================================================================== */
 
 (function () {
@@ -20,11 +21,93 @@
     var STREAM_URL = config.streamUrl || STREAM_URL_PADRAO;
     var PASSO_VOLUME = 10;
 
+    var semMovimento = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     document.addEventListener('DOMContentLoaded', function () {
+        iniciarConsentimento();
         iniciarPlayer();
+        iniciarPlayerFlutuante();
         iniciarModal();
         iniciarNavegacao();
+        iniciarRevelacao();
+        iniciarParallax();
     });
+
+    /* ======================================================================
+       Consentimento de cookies (LGPD)
+
+       O consentimento nasce negado no <head> do index.html. Aqui só
+       registramos a escolha e, se for "aceito", liberamos a medição.
+       Sem escolha salva, o banner aparece; com escolha salva, ele nunca
+       reaparece — mas o rodapé tem um botão para revê-la.
+       ====================================================================== */
+
+    var CHAVE_CONSENTIMENTO = 'jrw-consentimento';
+
+    /* localStorage lança em modo privado antigo e com cookies bloqueados;
+       nesses casos o site segue funcionando, só não guarda a escolha */
+    function lerConsentimento() {
+        try { return localStorage.getItem(CHAVE_CONSENTIMENTO); }
+        catch (e) { return null; }
+    }
+
+    function gravarConsentimento(valor) {
+        try { localStorage.setItem(CHAVE_CONSENTIMENTO, valor); }
+        catch (e) { /* sem persistência: o banner volta na próxima visita */ }
+    }
+
+    function liberarMedicao() {
+        /* baixa o gtag.js — nada foi pedido ao Google até este ponto */
+        if (typeof window.jrwCarregarAnalytics === 'function') {
+            window.jrwCarregarAnalytics();
+        }
+        if (typeof window.gtag !== 'function') return;
+        window.gtag('consent', 'update', {
+            ad_storage: 'granted',
+            ad_user_data: 'granted',
+            ad_personalization: 'granted',
+            analytics_storage: 'granted'
+        });
+    }
+
+    /* Só mede se o Analytics estiver ativo E o visitante tiver aceitado.
+       Chamar isto sem as duas condições é inofensivo: não faz nada. */
+    function medir(evento, dados) {
+        if (!window.jrwGaAtivo || typeof window.gtag !== 'function') return;
+        if (lerConsentimento() !== 'aceito') return;
+        window.gtag('event', evento, dados || {});
+    }
+
+    function iniciarConsentimento() {
+        var banner = document.getElementById('cookies');
+        if (!banner) return;
+
+        var escolha = lerConsentimento();
+
+        if (escolha === 'aceito') { liberarMedicao(); }
+        else if (escolha !== 'recusado') { banner.hidden = false; }
+
+        banner.querySelectorAll('[data-consentimento]').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                var valor = botao.dataset.consentimento;
+                gravarConsentimento(valor);
+                if (valor === 'aceito') { liberarMedicao(); }
+                banner.hidden = true;
+            });
+        });
+
+        /* rodapé: reabre o banner para trocar a resposta */
+        document.querySelectorAll('[data-rever-cookies]').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                banner.hidden = false;
+                banner.scrollIntoView({
+                    block: 'nearest',
+                    behavior: semMovimento ? 'auto' : 'smooth'
+                });
+            });
+        });
+    }
 
     /* ======================================================================
        Player
@@ -65,7 +148,7 @@
 
         function tocar() {
             var promessa = audio.play();
-            /* Navegadores antigos não devolvem promessa em play(). */
+            /* navegadores antigos não devolvem promessa em play() */
             if (promessa && typeof promessa.catch === 'function') {
                 promessa.catch(function (erro) {
                     console.error('[JRW] Não foi possível iniciar a transmissão:', erro);
@@ -74,8 +157,11 @@
             }
         }
 
+        /* Medimos a INTENÇÃO (o clique), não o evento 'playing' do <audio>:
+           esse último se repete a cada rebuffer e inflaria a contagem. */
         function alternarPlay() {
             if (audio.paused) {
+                medir('ouvir_radio', { origem: 'botao_play' });
                 tocar();
             } else {
                 audio.pause();
@@ -163,6 +249,119 @@
     }
 
     /* ======================================================================
+       Player flutuante — só aparece quando o player principal some de vista
+
+       No celular o player principal já mora no topo do hero; mostrar a barra
+       flutuante por cima dele seria dois controles fazendo a mesma coisa ao
+       mesmo tempo. A barra fica escondida enquanto ele estiver na tela e só
+       aparece quando o usuário rola além dele.
+
+       Roda sempre, sem checar breakpoint: em telas largas a classe
+       'is-visivel' é alternada do mesmo jeito, mas o CSS que dá efeito a ela
+       só existe dentro de max-width:720px — em telas maiores a barra
+       continua sempre visível, como sempre foi.
+       ====================================================================== */
+
+    function iniciarPlayerFlutuante() {
+        var barra = document.querySelector('[data-playerbar]');
+        var principal = document.querySelector('[data-player-principal]');
+        if (!barra || !principal || !('IntersectionObserver' in window)) return;
+
+        var observador = new IntersectionObserver(function (entradas) {
+            barra.classList.toggle('is-visivel', !entradas[0].isIntersecting);
+        }, { threshold: 0 });
+
+        observador.observe(principal);
+    }
+
+    /* ======================================================================
+       Revelação no scroll
+       ====================================================================== */
+
+    var observadorRevelacao = null;
+
+    function revelarTudo(alvos) {
+        Array.prototype.forEach.call(alvos, function (el) {
+            el.classList.add('revelado');
+        });
+    }
+
+    function iniciarRevelacao() {
+        var alvos = document.querySelectorAll('[data-revelar]');
+        if (!alvos.length) return;
+
+        /* sem suporte ou com movimento reduzido, nada some da tela */
+        if (!('IntersectionObserver' in window) || semMovimento) {
+            revelarTudo(alvos);
+            return;
+        }
+
+        observadorRevelacao = new IntersectionObserver(function (entradas) {
+            entradas.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                e.target.classList.add('revelado');
+                observadorRevelacao.unobserve(e.target);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+        Array.prototype.forEach.call(alvos, function (el) {
+            observadorRevelacao.observe(el);
+        });
+    }
+
+    /* ======================================================================
+       Parallax do banner de marca
+       A imagem tem 10% de folga acima e abaixo da seção (inset no CSS); esse
+       excedente é o curso do deslocamento. Transform em vez de
+       `background-attachment: fixed`, que trava no iOS.
+       ====================================================================== */
+
+    function iniciarParallax() {
+        var foto = document.querySelector('[data-parallax]');
+        if (!foto || semMovimento) return;
+
+        var secao = foto.closest('.banner');
+        if (!secao || !('IntersectionObserver' in window)) return;
+
+        var visivel = false;
+        var pendente = false;
+
+        function aplicar() {
+            pendente = false;
+            if (!visivel) return;
+
+            var caixa = secao.getBoundingClientRect();
+            var altura = window.innerHeight || document.documentElement.clientHeight;
+
+            /* 0 = seção entrando por baixo · 1 = seção saindo por cima */
+            var p = (altura - caixa.top) / (altura + caixa.height);
+            p = Math.max(0, Math.min(1, p));
+
+            /* 0.10 = a mesma folga do `inset: -10%` em .banner__midia */
+            var curso = caixa.height * 0.10;
+            var y = (p - 0.5) * 2 * curso;
+
+            foto.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+        }
+
+        function agendar() {
+            if (pendente) return;
+            pendente = true;
+            requestAnimationFrame(aplicar);
+        }
+
+        /* o rAF só roda enquanto a seção está na tela */
+        new IntersectionObserver(function (entradas) {
+            visivel = entradas[0].isIntersecting;
+            if (visivel) agendar();
+        }, { rootMargin: '100px 0px' }).observe(secao);
+
+        window.addEventListener('scroll', agendar, { passive: true });
+        window.addEventListener('resize', agendar);
+        agendar();
+    }
+
+    /* ======================================================================
        Navegação
        ====================================================================== */
 
@@ -170,7 +369,18 @@
         document.querySelectorAll('[data-scroll-top]').forEach(function (link) {
             link.addEventListener('click', function (evento) {
                 evento.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({
+                    top: 0,
+                    behavior: semMovimento ? 'auto' : 'smooth'
+                });
+            });
+        });
+
+        /* qual canal de contato o público realmente usa */
+        document.querySelectorAll('.contato').forEach(function (cartao) {
+            cartao.addEventListener('click', function () {
+                var canal = (cartao.className.match(/contato--(whatsapp|instagram|email)/) || [])[1];
+                medir('clique_contato', { canal: canal || 'desconhecido' });
             });
         });
     }
@@ -224,11 +434,7 @@
         document.querySelectorAll('[data-open-modal]').forEach(function (botao) {
             botao.addEventListener('click', function () {
                 var nome = botao.dataset.openModal;
-                if (modal.hidden) {
-                    abrir(nome);
-                } else {
-                    mostrarAba(nome);
-                }
+                if (modal.hidden) { abrir(nome); } else { mostrarAba(nome); }
             });
         });
 
@@ -240,15 +446,11 @@
             aba.addEventListener('click', function () { mostrarAba(aba.dataset.tab); });
         });
 
-        /* Esc fecha; Tab circula dentro do diálogo enquanto ele estiver aberto. */
+        /* Esc fecha; Tab circula dentro do diálogo enquanto ele estiver aberto */
         document.addEventListener('keydown', function (evento) {
             if (modal.hidden) return;
 
-            if (evento.key === 'Escape') {
-                fechar();
-                return;
-            }
-
+            if (evento.key === 'Escape') { fechar(); return; }
             if (evento.key !== 'Tab') return;
 
             var itens = Array.prototype.filter.call(
@@ -269,7 +471,7 @@
             }
         });
 
-        /* Links diretos: johnradioweb.com/#politica e /#termos */
+        /* links diretos: /#politica e /#termos */
         var hash = location.hash.substring(1);
         if (hash === 'politica' || hash === 'termos') {
             abrir(hash);

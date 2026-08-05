@@ -9,47 +9,110 @@ Single-page estático, publicado no GitHub Pages.
 
 HTML + CSS + JavaScript puro, sem build e sem dependências de runtime.
 Única dependência externa: a fonte **Archivo** (Google Fonts). Os ícones são SVG
-inline (sprite `<symbol>` no topo do `index.html`) — não há mais Font Awesome.
+inline (sprite `<symbol>` no topo do `index.html`) — não há Font Awesome.
 
 ## Estrutura
 
 ```
-index.html            página inteira (header, hero, sobre, podcasts, contato, footer, player, modal)
+index.html            página inteira
 css/style.css         folha de estilo única
-js/script.js          player de áudio + modal + navegação
+js/script.js          player, parallax, revelação no scroll, podcasts, modal
 js/config.example.js  modelo de configuração (copiar para js/config.js)
-imagens/              logos (ver abaixo)
+imagens/              logos e fundos da apresentação (ver abaixo)
 ```
+
+## Cores
+
+Base **branca**, laranja como acento, e nenhum fundo chapado de preto. As
+superfícies escuras (card do player, barra do player) usam carvão `#141414`.
+
+| Seção | Fundo |
+| --- | --- |
+| Header | branco, logo preta |
+| Hero | `fundo-hero.jpg` (prata) + véu branco |
+| Banner | `fundo-banner.jpg` (vermelho) + véu 40% |
+| Sobre | branco |
+| Podcasts | `#F6F6F6` |
+| Contato | branco |
+| Footer | `fundo-footer.jpg` (preto sedoso) + véu 72% |
+
+### Dois laranjas
+
+`#FF491C` só dá **3,38:1** sobre branco — aprova em texto grande (3:1), reprova
+em texto pequeno (4,5:1). Por isso existem dois tokens:
+
+- `--laranja` `#FF491C` — preenchimentos, botões, ícones, títulos grandes
+- `--laranja-texto` `#C7340F` — eyebrow, links e qualquer texto pequeno sobre
+  fundo claro (**5,35:1** no branco, **4,95:1** no cinza claro)
+
+O badge do hero usa texto **preto** sobre o laranja: branco a 16px daria 3,38:1
+e reprovaria; preto vai a 6,22:1.
 
 ## Logos
 
-Os arquivos originais da agência estão em `imagens/`, em três cores
-(`BRANCA` / `LARANJA` / `PRETO`) e três variantes:
-
-| Sufixo | Variante | Formato seguro |
-| --- | --- | --- |
-| `_01` | símbolo JRW sozinho | SVG (vetor puro) |
-| `_02` | lockup empilhado (símbolo + John/Radio/Web) | SVG (vetor puro) |
-| `_03` | lockup horizontal (símbolo + JohnRadioWeb) | **só PNG** |
+Arquivos originais da agência em `imagens/`, em três cores (`BRANCA` /
+`LARANJA` / `PRETO`) e três variantes: `_01` símbolo, `_02` lockup empilhado,
+`_03` lockup horizontal.
 
 ⚠️ **Não use `JRW_LOGO_JRW_*_03.svg` na web.** Esse arquivo traz a assinatura
-como texto vivo em Helvetica Neue, não como contorno. Em máquinas sem essa fonte
-— Windows, Android, a maioria dos Linux — o navegador substitui a tipografia e o
-logo sai errado. As variantes `_01` e `_02` são vetor puro e podem ser usadas
-como SVG.
+como texto vivo em Helvetica Neue, não como contorno — em máquinas sem essa
+fonte o navegador substitui a tipografia e o logo sai errado. As variantes
+`_01` e `_02` são vetor puro e podem ser usadas como SVG.
 
-Derivados usados no site (gerados a partir dos originais, já recortados na
-margem certa):
+Derivados usados no site (recortados na margem certa):
 
-- `jrw-horizontal-branco.png` — lockup horizontal branco. **Header e footer.**
-- `jrw-simbolo-laranja.svg` — símbolo laranja. **Card do hero e barra do player.**
-- `jrw-simbolo-laranja.png` — mesmo símbolo em raster. **Favicon.**
+- `jrw-horizontal-preto.png` — **header** (faixa branca)
+- `jrw-horizontal-branco.png` — **footer** (fundo preto)
+- `jrw-simbolo-laranja.svg` — **card do hero e barra do player**
+- `jrw-simbolo-laranja.png` — **favicon**
 
 Os originais vêm num canvas 1000×1000 com muita margem vazia (no lockup
-horizontal o desenho ocupa só 14% da altura). Usá-los direto faria o logo
-aparecer minúsculo — por isso os derivados acima têm o recorte ajustado.
+horizontal o desenho ocupa só 14% da altura); por isso os derivados.
 
-`imagens/logo.png` é o logo antigo, não é mais referenciado e pode ser apagado.
+## Banner de marca (parallax)
+
+A foto do estúdio gerada por IA foi retirada. No lugar entrou o fundo vermelho
+da apresentação da marca (página 7 do PDF), extraído já **sem a logo** — no PDF
+ela é vetor por cima, então as imagens embutidas são fundos limpos.
+
+Três fundos vieram de lá:
+
+| Arquivo | Origem | Onde |
+| --- | --- | --- |
+| `fundo-hero.jpg` | pág. 6, prata | hero |
+| `fundo-banner.jpg` + `-mobile` | pág. 7, vermelho | banner em parallax |
+| `fundo-footer.jpg` | pág. 5, preto sedoso | rodapé |
+
+O deslocamento usa `transform: translate3d`, não `background-attachment: fixed`
+— este último trava no iOS. A mídia tem 10% de folga acima e abaixo da seção
+(`inset: -10% 0`) e esse excedente é o curso do movimento. O `requestAnimationFrame`
+só roda enquanto um `IntersectionObserver` reporta a seção visível, e nada
+disso liga se `prefers-reduced-motion` estiver ativo.
+
+### A altura da seção vem da largura, não do texto
+
+Com `object-fit: cover`, se a altura for definida pelo conteúdo a imagem é
+recortada de forma imprevisível. A altura correta sai da proporção da imagem
+mais a folga do parallax: para 16:9, `largura ÷ (1.78 × 1.20) = 46.9vw`.
+
+### Legibilidade sobre as imagens
+
+- **Banner vermelho** — medi o pixel mais claro: luminância 0,246. Com o véu de
+  40% o texto branco fica em **5,3:1** e o vermelho continua vivo.
+- **Hero prata** — a imagem tem uma região escura (luminância 0,05) onde texto
+  preto daria 2,03:1. Um véu branco de 92–94% cobre a metade esquerda, onde o
+  texto fica, levando o pior caso a **19,5:1**; à direita ele abre e a textura
+  aparece.
+- **Rodapé** — a imagem tem reflexos prateados; 72% de preto garante 5,5:1.
+
+## Animações
+
+- **Revelação no scroll** via `IntersectionObserver`, com escalonamento nos
+  itens de uma mesma grade.
+- A classe `js` entra no `<html>` por um script inline no `<head>`, antes da
+  primeira pintura. Sem isso o conteúdo apareceria e só depois seria escondido
+  para animar. **Se o JS falhar, a classe nunca entra e tudo nasce visível.**
+- Tudo respeita `prefers-reduced-motion`.
 
 ## Transmissão
 
@@ -60,86 +123,87 @@ https://stm10.conectastreaming.com:7150/stream
 Conecta Streaming · Shoutcast2 · 128 kbps · `audio/aacp`. Definida em
 `STREAM_URL_PADRAO`, no topo de `js/script.js`.
 
-Atenção a dois pontos ao trocar de servidor:
+- **Precisa ser HTTPS.** Navegadores bloqueiam áudio HTTP em página HTTPS.
+- `player.conectastreaming.com/player-web/7150` é a **página** do player, não o
+  áudio. O endpoint é `streamurl + streampath`, visíveis na configuração dela.
 
-- **Precisa ser HTTPS.** O site é servido por HTTPS e navegadores bloqueiam áudio
-  em HTTP (mixed content) — o player simplesmente não toca.
-- `https://player.conectastreaming.com/player-web/7150` é a **página** do player,
-  não o áudio. O endpoint que o `<audio>` consome é `streamurl + streampath`,
-  visíveis na configuração daquela página.
+## Podcasts
 
-Para sobrescrever localmente sem tocar no `script.js`, copie
-`js/config.example.js` para `js/config.js` e ajuste `streamUrl`. Esse arquivo
-está no `.gitignore` e **não é publicado** no GitHub Pages, então ele serve para
-testes — não para produção.
+Estado **"em breve"**, sem dados de exemplo. A seção é um painel de borda
+tracejada (tracejado sinaliza espaço reservado, não conteúdo que falhou) com
+ícone do YouTube e um CTA para o WhatsApp.
 
-## Seções
+Quando o canal existir, trocar o bloco `.embreve` por um grid de cards de
+vídeo — a seção já está na estrutura e no menu.
 
-Header (fixo) → Hero com card do player → Sobre → Podcasts → Contato → Footer,
-mais a **barra de player fixa** no rodapé, visível em toda a página. O modal de
-Política de Privacidade e Termos de Uso abre pelos links do rodapé e também por
-link direto: `/#politica` e `/#termos`.
+## Compartilhamento (Open Graph)
 
-**Podcasts está em estado "em breve".** A seção existe e é navegável, com um
-painel tracejado no lugar do grid. Quando o canal do YouTube estiver no ar,
-substituir o bloco `.embreve` por um grid de cards de vídeo.
+`imagens/og-image.png` — 1200×630, o card que aparece ao colar o link no
+WhatsApp, Instagram ou Facebook.
 
-## Design
+⚠️ **Tem que ser PNG ou JPG.** Nenhuma das redes lê `og:image` em SVG; o card
+sai sem imagem. Regerar com o script em `scripts/gerar-og.py` (fundo laranja da
+marca + lockup branco `_02`, recortado da margem vazia do canvas 1000×1000).
 
-Público-alvo mais velho — **clareza, alto contraste e alvos de toque grandes são
-requisitos, não preferências**. Corpo nunca abaixo de 18px; botões primários com
-`min-height: 64px`; nada de função essencial dependendo de hover.
+## Medição de audiência (Google Analytics 4)
 
-**Cores** (brandbook)
+**Desligado por padrão.** Para ativar, troque `G-XXXXXXXXXX` por um ID real no
+bloco `JRW_GA_ID`, no `<head>` do `index.html` (Analytics → Admin → Fluxos de
+dados → ID da métrica).
 
-| Token | Valor | Uso |
-| --- | --- | --- |
-| Preto | `#000000` | fundo predominante |
-| Branco | `#FFFFFF` | texto de leitura |
-| Fire Orange | `#FF491C` | CTA e destaque |
-| Mid Gray | `#808080` | **apenas decorativo** — nunca em texto de leitura |
+O `gtag.js` é injetado por JS, nunca por uma `<script src>` estática, porque só
+deve ser baixado em **duas** condições somadas: o ID estar preenchido **e** o
+visitante ter aceitado. Quem recusa, ou ainda não respondeu, não faz nenhuma
+requisição ao Google — o Consent Mode sozinho não garante isso, ele só deixa de
+gravar o cookie (ainda manda pings). De quebra, essas pessoas economizam o
+download do script.
 
-Superfícies: `#111111` / `#161616` / `#0a0a0a`. Hover laranja: `#ff6033`.
+O ID fica visível no código-fonte de qualquer jeito; não há o que esconder.
+Por isso ele mora no `index.html` e não no `config.js`, que está no `.gitignore`
+e portanto não existe no GitHub Pages.
 
-**Tipografia**: Archivo, pesos 400–900. H1 `clamp(44px, 6.2vw, 76px)`/900;
-H2 `clamp(32px, 4.6vw, 48px)`/900; corpo 19–22px/500.
+### Consentimento (LGPD)
 
-**Responsivo**: três quebras.
+O `consent` nasce **`denied`** no `<head>`, antes de qualquer medição. O banner
+grava a resposta em `localStorage` (`jrw-consentimento`) e só o "Aceitar"
+dispara o `consent update`. Recusar não tira nenhuma funcionalidade.
 
-- **900px** — o hero empilha. Duas colunas deixam de caber antes do resto do
-  layout: o card quadrado do player era espremido.
-- **720px** — quebra principal. O header deixa de ser fixo e a barra do player
-  passa a duas linhas (ver abaixo).
-- **460px** — ajustes finos: o símbolo sai da barra do player para o nome do
-  programa caber inteiro.
+- **O banner não é modal**: não trava o foco nem escurece a página. Continuar
+  navegando sem responder é uma escolha legítima, e travar a tela para um
+  público mais velho seria hostil.
+- **Fica acima da barra do player** (`bottom: var(--playerbar-espaco)`), nunca
+  por cima dela — o controle essencial não pode ser encoberto.
+- **A escolha é reversível** pelo botão "Preferências de cookies" no rodapé.
+- `localStorage` lança exceção com cookies bloqueados; nesse caso o site segue
+  funcionando e o banner simplesmente volta na próxima visita.
 
-### Por que o header não é fixo no celular
+Eventos medidos: `ouvir_radio` (clique no play) e `clique_contato` (canal). O
+play é medido no **clique**, não no evento `playing` do `<audio>`, que se repete
+a cada rebuffer e inflaria a contagem.
 
-Com a nav quebrando em duas linhas, o header grudado no topo ocupa ~170px. Somado
-à barra do player, seriam ~262px de moldura fixa numa tela de ~650px — quase
-metade. No celular o header rola junto com a página; o player, que é o controle
-essencial, continua fixo. Isso devolve ~117px de área útil.
+## Acessibilidade
 
-Como não há header fixo nessa faixa, o `scroll-margin-top` das seções cai de
-96px para 16px — senão as âncoras parariam com um vão vazio no topo.
+Público mais velho — **clareza, alto contraste e alvos de toque grandes são
+requisitos, não preferências**. Corpo nunca abaixo de 18px; botões primários
+com `min-height: 64px` (72px no CTA do hero); nada de função essencial
+dependendo de hover.
 
-### Por que a barra do player tem duas linhas no celular
+**Responsivo**: o hero empilha em 900px; todo o restante troca em 720px.
 
-Em uma linha só, os itens de largura fixa (play 64px + dois botões de 52px + a
-barra) consomem ~270px. A 360px de tela sobram ~64px para o status e o nome do
-programa, que precisam de ~120px só para "NO AR AGORA" — o conteúdo simplesmente
-não aparecia.
-
-Empilhado, a linha 1 leva play + identificação e a linha 2 leva o volume em toda
-a largura. Tudo fica visível, o valor em % volta a aparecer e os alvos de toque
-continuam grandes. A barra passa a ter 145px de altura, reservados em
-`--playerbar-espaco: 156px`.
-
-## Comportamento do player
-
-- **Sem autoplay** — só toca depois do clique.
-- Play do card e da barra fixa compartilham o mesmo `<audio>` e o mesmo estado.
-- O estado visual segue os eventos do elemento de áudio (`playing`, `pause`,
-  `error`), não o clique — um erro de rede não deixa a interface mentindo.
-- Volume em passos de 10, de 0 a 100 (padrão 50). A barra também aceita clique
-  direto e as setas do teclado.
+- **Header não é fixo no celular.** Com a nav em duas linhas ele ocuparia
+  ~170px; somado ao player seriam ~262px de moldura fixa numa tela de ~650px.
+  O `scroll-margin-top` das seções cai de 96px para 16px nessa faixa.
+- **Barra do player em duas linhas no celular.** Em uma linha só, os itens de
+  largura fixa consomem ~270px e sobram ~64px para o status e o nome do
+  programa, que precisam de ~120px.
+- **Contato sem `:hover`.** No toque ele não existe e, quando o navegador o
+  simula, fica grudado. A pista de que é clicável é permanente (borda de 2px +
+  barra de ação com seta) e o retorno vem do `:active`.
+- **Barra flutuante só aparece quando precisa, no celular.** O player
+  principal já mora no topo do hero; mostrar a barra fixa por cima dele seria
+  dois controles fazendo a mesma coisa ao mesmo tempo. Um `IntersectionObserver`
+  em `iniciarPlayerFlutuante()` (`script.js`) observa o player principal
+  (`[data-player-principal]`) e alterna `is-visivel` na barra
+  (`[data-playerbar]`) conforme ele entra e sai da tela. O CSS que dá efeito a
+  essa classe só existe dentro de `max-width:720px` — no desktop a barra
+  continua sempre visível, como sempre foi.

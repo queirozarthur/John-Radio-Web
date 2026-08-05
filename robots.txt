@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://queirozarthur.github.io/John-Radio-Web/sitemap.xml
+
+# Permitir acesso a assets
+Allow: /imagens/
+Allow: /css/
+Allow: /js/
+
+# Desabilitar crawl de assets pesados (opcional)
+Disallow: /imagens/*.webp
