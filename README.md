@@ -136,6 +136,51 @@ tracejada (tracejado sinaliza espaço reservado, não conteúdo que falhou) com
 Quando o canal existir, trocar o bloco `.embreve` por um grid de cards de
 vídeo — a seção já está na estrutura e no menu.
 
+## Compartilhamento (Open Graph)
+
+`imagens/og-image.png` — 1200×630, o card que aparece ao colar o link no
+WhatsApp, Instagram ou Facebook.
+
+⚠️ **Tem que ser PNG ou JPG.** Nenhuma das redes lê `og:image` em SVG; o card
+sai sem imagem. Regerar com o script em `scripts/gerar-og.py` (fundo laranja da
+marca + lockup branco `_02`, recortado da margem vazia do canvas 1000×1000).
+
+## Medição de audiência (Google Analytics 4)
+
+**Desligado por padrão.** Para ativar, troque `G-XXXXXXXXXX` por um ID real no
+bloco `JRW_GA_ID`, no `<head>` do `index.html` (Analytics → Admin → Fluxos de
+dados → ID da métrica).
+
+O `gtag.js` é injetado por JS, nunca por uma `<script src>` estática, porque só
+deve ser baixado em **duas** condições somadas: o ID estar preenchido **e** o
+visitante ter aceitado. Quem recusa, ou ainda não respondeu, não faz nenhuma
+requisição ao Google — o Consent Mode sozinho não garante isso, ele só deixa de
+gravar o cookie (ainda manda pings). De quebra, essas pessoas economizam o
+download do script.
+
+O ID fica visível no código-fonte de qualquer jeito; não há o que esconder.
+Por isso ele mora no `index.html` e não no `config.js`, que está no `.gitignore`
+e portanto não existe no GitHub Pages.
+
+### Consentimento (LGPD)
+
+O `consent` nasce **`denied`** no `<head>`, antes de qualquer medição. O banner
+grava a resposta em `localStorage` (`jrw-consentimento`) e só o "Aceitar"
+dispara o `consent update`. Recusar não tira nenhuma funcionalidade.
+
+- **O banner não é modal**: não trava o foco nem escurece a página. Continuar
+  navegando sem responder é uma escolha legítima, e travar a tela para um
+  público mais velho seria hostil.
+- **Fica acima da barra do player** (`bottom: var(--playerbar-espaco)`), nunca
+  por cima dela — o controle essencial não pode ser encoberto.
+- **A escolha é reversível** pelo botão "Preferências de cookies" no rodapé.
+- `localStorage` lança exceção com cookies bloqueados; nesse caso o site segue
+  funcionando e o banner simplesmente volta na próxima visita.
+
+Eventos medidos: `ouvir_radio` (clique no play) e `clique_contato` (canal). O
+play é medido no **clique**, não no evento `playing` do `<audio>`, que se repete
+a cada rebuffer e inflaria a contagem.
+
 ## Acessibilidade
 
 Público mais velho — **clareza, alto contraste e alvos de toque grandes são
@@ -154,3 +199,11 @@ dependendo de hover.
 - **Contato sem `:hover`.** No toque ele não existe e, quando o navegador o
   simula, fica grudado. A pista de que é clicável é permanente (borda de 2px +
   barra de ação com seta) e o retorno vem do `:active`.
+- **Barra flutuante só aparece quando precisa, no celular.** O player
+  principal já mora no topo do hero; mostrar a barra fixa por cima dele seria
+  dois controles fazendo a mesma coisa ao mesmo tempo. Um `IntersectionObserver`
+  em `iniciarPlayerFlutuante()` (`script.js`) observa o player principal
+  (`[data-player-principal]`) e alterna `is-visivel` na barra
+  (`[data-playerbar]`) conforme ele entra e sai da tela. O CSS que dá efeito a
+  essa classe só existe dentro de `max-width:720px` — no desktop a barra
+  continua sempre visível, como sempre foi.

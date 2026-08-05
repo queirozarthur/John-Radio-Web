@@ -7,6 +7,26 @@
     <meta name="description" content="John Radio Web: rádio digital brasileira no ar 24 horas por dia. Curadoria profissional e o melhor de todos os gêneros musicais.">
     <meta name="theme-color" content="#FF491C">
     <link rel="icon" type="image/png" href="imagens/jrw-simbolo-laranja.png">
+
+    <!-- Open Graph (compartilhamento em redes sociais) -->
+    <meta property="og:title" content="John Radio Web — Música sem fronteiras">
+    <meta property="og:description" content="Rádio digital brasileira 24 horas. Curadoria profissional e o melhor de todos os gêneros musicais. Ouça agora!">
+    <meta property="og:image" content="https://queirozarthur.github.io/John-Radio-Web/imagens/og-image.png">
+    <meta property="og:image:alt" content="John Radio Web - Logo">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://queirozarthur.github.io/John-Radio-Web/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="John Radio Web — Música sem fronteiras">
+    <meta name="twitter:description" content="Rádio digital brasileira 24 horas. Curadoria profissional, streaming de qualidade.">
+    <meta name="twitter:image" content="https://queirozarthur.github.io/John-Radio-Web/imagens/og-image.png">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://queirozarthur.github.io/John-Radio-Web/">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -15,6 +35,45 @@
          conteúdo apareceria e só depois seria escondido para animar. Se o JS
          falhar, a classe nunca entra e tudo nasce visível. -->
     <script>document.documentElement.classList.add('js');</script>
+
+    <!-- ===== GOOGLE ANALYTICS 4 =====
+         PARA ATIVAR: troque o G-XXXXXXXXXX abaixo pelo ID da sua propriedade
+         (analytics.google.com > Admin > Fluxos de dados > ID da métrica).
+         Enquanto o valor for o placeholder, nada é carregado nem enviado.
+
+         O consentimento nasce NEGADO (LGPD). O gtag.js até carrega, mas o
+         Google não grava cookie nem mede nada até o visitante aceitar no
+         banner — quem faz o `consent update` é o script.js. -->
+    <script>
+        window.JRW_GA_ID = 'G-XXXXXXXXXX';
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+
+        gtag('consent', 'default', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            analytics_storage: 'denied'
+        });
+
+        /* O gtag.js só é baixado DEPOIS do aceite. Quem recusa — ou ainda não
+           respondeu — não faz requisição nenhuma ao Google, e economiza o
+           download. Quem chama isto é o script.js. */
+        window.jrwCarregarAnalytics = function () {
+            if (window.jrwGaAtivo) return;
+            if (window.JRW_GA_ID.indexOf('XXXX') !== -1) return;
+            window.jrwGaAtivo = true;
+
+            gtag('js', new Date());
+            gtag('config', window.JRW_GA_ID, { anonymize_ip: true });
+
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.JRW_GA_ID;
+            document.head.appendChild(s);
+        };
+    </script>
 </head>
 <body>
 
@@ -72,7 +131,9 @@
                 </div>
 
                 <div class="hero__card-wrap" data-revelar>
-                    <div class="player-card">
+                    <!-- data-player-principal: e' o que iniciarPlayerFlutuante()
+                         observa pra saber se esconde a barra flutuante no celular -->
+                    <div class="player-card" data-player-principal>
 
                         <p class="status">
                             <span class="status__dot" aria-hidden="true"></span>
@@ -252,13 +313,15 @@
             <div class="footer__links">
                 <button class="footer__link" type="button" data-open-modal="politica">Política de Privacidade</button>
                 <button class="footer__link" type="button" data-open-modal="termos">Termos de Uso</button>
+                <!-- LGPD: a escolha sobre cookies tem que ser reversível -->
+                <button class="footer__link" type="button" data-rever-cookies>Preferências de cookies</button>
             </div>
         </div>
         <p class="container footer__copy">&copy; 2026 John Radio Web. Todos os direitos reservados.</p>
     </footer>
 
     <!-- ===== PLAYER FIXO ===== -->
-    <div class="playerbar">
+    <div class="playerbar" data-playerbar>
         <div class="playerbar__row">
 
             <button class="round-btn" type="button" data-play-toggle aria-pressed="false">
@@ -299,6 +362,23 @@
 
     <audio id="audio-player" preload="none"></audio>
 
+    <!-- ===== BANNER DE COOKIES (LGPD) =====
+         Nasce escondido e só aparece se o visitante ainda não escolheu.
+         Fica acima da barra do player, nunca por cima dela. -->
+    <div class="cookies" id="cookies" role="region" aria-label="Aviso sobre cookies" hidden>
+        <div class="cookies__inner">
+            <p class="cookies__texto">
+                Usamos cookies para entender como o site é usado e melhorar a experiência.
+                Você escolhe — nada é medido sem a sua permissão.
+                <button class="link-inline" type="button" data-open-modal="politica">Ler a Política de Privacidade</button>
+            </p>
+            <div class="cookies__acoes">
+                <button class="btn btn--primary cookies__btn" type="button" data-consentimento="aceito">Aceitar</button>
+                <button class="btn btn--outline cookies__btn" type="button" data-consentimento="recusado">Recusar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===== MODAL: POLÍTICA E TERMOS ===== -->
     <div class="modal" id="privacy-modal" hidden>
         <div class="modal__backdrop" data-close-modal></div>
@@ -315,7 +395,7 @@
 
                 <section class="panel" id="panel-politica" role="tabpanel" aria-labelledby="tab-politica" tabindex="0">
                     <h3>Política de Privacidade — John Rádio Web</h3>
-                    <p class="panel__date">Última atualização: 13 de outubro de 2025</p>
+                    <p class="panel__date">Última atualização: 5 de agosto de 2026</p>
                     <p>A John Rádio Web valoriza a sua privacidade e está comprometida em proteger os dados pessoais de seus ouvintes, visitantes e parceiros. Esta Política de Privacidade explica como coletamos, usamos e protegemos suas informações ao interagir com nosso site, aplicativo, redes sociais e demais canais digitais.</p>
 
                     <h4>1. Coleta de informações</h4>
@@ -351,7 +431,14 @@
                     <p>Adotamos medidas técnicas e administrativas para proteger seus dados contra acesso não autorizado, perda, uso indevido ou divulgação indevida. Apesar de nossos esforços, nenhum sistema é completamente seguro — por isso recomendamos que o usuário também adote boas práticas de segurança online.</p>
 
                     <h4>5. Cookies e tecnologias similares</h4>
-                    <p>Utilizamos cookies para melhorar o desempenho do site e personalizar sua experiência. Você pode configurar seu navegador para recusar cookies, mas isso pode limitar algumas funcionalidades do site.</p>
+                    <p>Ao entrar no site pela primeira vez, você escolhe se aceita ou recusa a medição de audiência. <strong>Nada é medido antes dessa escolha</strong>, e recusar não limita nenhuma funcionalidade — o player, os contatos e todo o conteúdo continuam funcionando igual.</p>
+                    <p>O que usamos, em cada caso:</p>
+                    <ul>
+                        <li><strong>Sempre ativo —</strong> um registro no seu próprio navegador guardando a sua resposta sobre cookies, para não perguntarmos de novo a cada visita. Esse dado não sai do seu aparelho.</li>
+                        <li><strong>Sempre ativo —</strong> a fonte Archivo, carregada do Google Fonts, e a transmissão de áudio, entregue pela Conecta Streaming. Ambos recebem o seu IP por serem necessários para o site funcionar.</li>
+                        <li><strong>Só com o seu aceite —</strong> Google Analytics, que mede quantas pessoas visitam o site, por quais páginas passam e se usam o player. Coletamos isso de forma agregada e com o IP anonimizado; não identificamos você individualmente.</li>
+                    </ul>
+                    <p>Você pode mudar de ideia quando quiser pelo botão <strong>“Preferências de cookies”</strong>, no rodapé desta página. Também é possível bloquear cookies pelo seu navegador.</p>
 
                     <h4>6. Direitos do usuário</h4>
                     <p>De acordo com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018), você tem o direito de:</p>

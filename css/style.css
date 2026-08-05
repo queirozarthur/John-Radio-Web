@@ -1153,6 +1153,63 @@ body.is-playing .eq span:nth-child(3) { animation-delay: 0.5s; }
 body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
 
 /* ==========================================================================
+   Banner de cookies (LGPD)
+   Fica ACIMA da barra do player — daí o bottom usar a mesma variável que
+   reserva o espaço dela no body. Não é modal: não trava foco nem escurece a
+   página, porque navegar sem escolher é uma escolha legítima.
+   ========================================================================== */
+
+.cookies {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--playerbar-espaco);
+    z-index: 150;
+    padding: 0 var(--gutter) 16px;
+    pointer-events: none;
+}
+
+.cookies[hidden] { display: none; }
+
+.cookies__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 22px 26px;
+    background: var(--branco);
+    border: 2px solid var(--linha);
+    border-top: 4px solid var(--laranja);
+    border-radius: 18px;
+    box-shadow: var(--sombra-alta);
+    pointer-events: auto;
+}
+
+.cookies__texto {
+    flex: 1 1 420px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.cookies__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* 56px em vez dos 64px do padrão: o banner é uma faixa, não uma seção — e
+   ainda fica bem acima do piso de 48px para toque */
+.cookies__btn {
+    min-height: 56px;
+    padding: 0 26px;
+    font-size: 19px;
+}
+
+/* ==========================================================================
    Modal — Política de Privacidade e Termos de Uso
    ========================================================================== */
 
@@ -1314,6 +1371,10 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
     }
 
     .js [data-revelar] { opacity: 1; transform: none; }
+
+    /* o !important acima ja' encolhe a duracao do fade da barra flutuante;
+       falta zerar o atraso do visibility, que e' uma propriedade separada */
+    [data-playerbar] { transition-delay: 0s !important; }
 }
 
 /* ==========================================================================
@@ -1443,7 +1504,39 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
     .playerbar__volume .volume__meter { flex: 1; width: auto; }
     .playerbar__volume .volume__track { height: 14px; }
 
+    /* Barra flutuante: redundante enquanto o player principal do hero esta
+       na tela — dois controles fazendo a mesma coisa ao mesmo tempo. Comeca
+       escondida (o .js trava esse estado antes da 1a pintura, entao nao ha
+       flash) e so' aparece quando o player principal sai de vista; quem
+       decide isso e' iniciarPlayerFlutuante(), no script.js.
+       visibility soma ao opacity/transform pra tirar a barra escondida da
+       ordem de tab — sem isso um teclado ainda alcancaria os controles
+       invisiveis. O atraso de .3s no sumico deixa a barra visivel (e
+       focavel) ate o fade terminar; ao aparecer, o atraso e' zero. */
+    .js [data-playerbar] {
+        transform: translateY(calc(100% + 20px));
+        opacity: 0;
+        visibility: hidden;
+        transition: transform .3s ease, opacity .3s ease,
+                    visibility 0s linear .3s;
+    }
+
+    .js [data-playerbar].is-visivel {
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+        transition: transform .3s ease, opacity .3s ease,
+                    visibility 0s linear 0s;
+    }
+
     .modal__dialog { padding: 24px 20px; max-height: 92vh; }
+
+    /* no celular os dois botões dividem a linha em partes iguais */
+    .cookies { padding: 0 12px 12px; }
+    .cookies__inner { padding: 18px 20px; gap: 16px; }
+    .cookies__texto { flex: 1 1 100%; font-size: 17px; }
+    .cookies__acoes { width: 100%; }
+    .cookies__btn { flex: 1; padding: 0 16px; }
 }
 
 @media (max-width: 460px) {

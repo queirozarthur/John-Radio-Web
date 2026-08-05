@@ -25,12 +25,89 @@
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     document.addEventListener('DOMContentLoaded', function () {
+        iniciarConsentimento();
         iniciarPlayer();
+        iniciarPlayerFlutuante();
         iniciarModal();
         iniciarNavegacao();
         iniciarRevelacao();
         iniciarParallax();
     });
+
+    /* ======================================================================
+       Consentimento de cookies (LGPD)
+
+       O consentimento nasce negado no <head> do index.html. Aqui só
+       registramos a escolha e, se for "aceito", liberamos a medição.
+       Sem escolha salva, o banner aparece; com escolha salva, ele nunca
+       reaparece — mas o rodapé tem um botão para revê-la.
+       ====================================================================== */
+
+    var CHAVE_CONSENTIMENTO = 'jrw-consentimento';
+
+    /* localStorage lança em modo privado antigo e com cookies bloqueados;
+       nesses casos o site segue funcionando, só não guarda a escolha */
+    function lerConsentimento() {
+        try { return localStorage.getItem(CHAVE_CONSENTIMENTO); }
+        catch (e) { return null; }
+    }
+
+    function gravarConsentimento(valor) {
+        try { localStorage.setItem(CHAVE_CONSENTIMENTO, valor); }
+        catch (e) { /* sem persistência: o banner volta na próxima visita */ }
+    }
+
+    function liberarMedicao() {
+        /* baixa o gtag.js — nada foi pedido ao Google até este ponto */
+        if (typeof window.jrwCarregarAnalytics === 'function') {
+            window.jrwCarregarAnalytics();
+        }
+        if (typeof window.gtag !== 'function') return;
+        window.gtag('consent', 'update', {
+            ad_storage: 'granted',
+            ad_user_data: 'granted',
+            ad_personalization: 'granted',
+            analytics_storage: 'granted'
+        });
+    }
+
+    /* Só mede se o Analytics estiver ativo E o visitante tiver aceitado.
+       Chamar isto sem as duas condições é inofensivo: não faz nada. */
+    function medir(evento, dados) {
+        if (!window.jrwGaAtivo || typeof window.gtag !== 'function') return;
+        if (lerConsentimento() !== 'aceito') return;
+        window.gtag('event', evento, dados || {});
+    }
+
+    function iniciarConsentimento() {
+        var banner = document.getElementById('cookies');
+        if (!banner) return;
+
+        var escolha = lerConsentimento();
+
+        if (escolha === 'aceito') { liberarMedicao(); }
+        else if (escolha !== 'recusado') { banner.hidden = false; }
+
+        banner.querySelectorAll('[data-consentimento]').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                var valor = botao.dataset.consentimento;
+                gravarConsentimento(valor);
+                if (valor === 'aceito') { liberarMedicao(); }
+                banner.hidden = true;
+            });
+        });
+
+        /* rodapé: reabre o banner para trocar a resposta */
+        document.querySelectorAll('[data-rever-cookies]').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                banner.hidden = false;
+                banner.scrollIntoView({
+                    block: 'nearest',
+                    behavior: semMovimento ? 'auto' : 'smooth'
+                });
+            });
+        });
+    }
 
     /* ======================================================================
        Player
@@ -80,8 +157,15 @@
             }
         }
 
+        /* Medimos a INTENÇÃO (o clique), não o evento 'playing' do <audio>:
+           esse último se repete a cada rebuffer e inflaria a contagem. */
         function alternarPlay() {
-            if (audio.paused) { tocar(); } else { audio.pause(); }
+            if (audio.paused) {
+                medir('ouvir_radio', { origem: 'botao_play' });
+                tocar();
+            } else {
+                audio.pause();
+            }
         }
 
         /* O estado visual segue o elemento de áudio, não o clique — assim um
@@ -162,6 +246,32 @@
                 evento.preventDefault();
             });
         });
+    }
+
+    /* ======================================================================
+       Player flutuante — só aparece quando o player principal some de vista
+
+       No celular o player principal já mora no topo do hero; mostrar a barra
+       flutuante por cima dele seria dois controles fazendo a mesma coisa ao
+       mesmo tempo. A barra fica escondida enquanto ele estiver na tela e só
+       aparece quando o usuário rola além dele.
+
+       Roda sempre, sem checar breakpoint: em telas largas a classe
+       'is-visivel' é alternada do mesmo jeito, mas o CSS que dá efeito a ela
+       só existe dentro de max-width:720px — em telas maiores a barra
+       continua sempre visível, como sempre foi.
+       ====================================================================== */
+
+    function iniciarPlayerFlutuante() {
+        var barra = document.querySelector('[data-playerbar]');
+        var principal = document.querySelector('[data-player-principal]');
+        if (!barra || !principal || !('IntersectionObserver' in window)) return;
+
+        var observador = new IntersectionObserver(function (entradas) {
+            barra.classList.toggle('is-visivel', !entradas[0].isIntersecting);
+        }, { threshold: 0 });
+
+        observador.observe(principal);
     }
 
     /* ======================================================================
@@ -263,6 +373,14 @@
                     top: 0,
                     behavior: semMovimento ? 'auto' : 'smooth'
                 });
+            });
+        });
+
+        /* qual canal de contato o público realmente usa */
+        document.querySelectorAll('.contato').forEach(function (cartao) {
+            cartao.addEventListener('click', function () {
+                var canal = (cartao.className.match(/contato--(whatsapp|instagram|email)/) || [])[1];
+                medir('clique_contato', { canal: canal || 'desconhecido' });
             });
         });
     }
