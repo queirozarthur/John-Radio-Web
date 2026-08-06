@@ -519,68 +519,14 @@ body.is-playing .status__dot {
     animation: jrwPulso 2s ease-in-out infinite;
 }
 
-/* ----- Volume ----- */
+/* ----- Mudo -----
+   alternância volume/mudo dirigida por .is-muted no <body>, mesmo padrão
+   do play/pause: os dois ícones nascem no DOM, o CSS mostra um por vez */
 
-.volume { width: 100%; }
+.icon--volume-mute { display: none; }
 
-.volume__label {
-    margin-bottom: 12px;
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.66);
-}
-
-.volume__row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.volume__meter {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.volume__track {
-    position: relative;
-    width: 100%;
-    height: 12px;
-    background: rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
-    cursor: pointer;
-}
-
-/* área de toque bem maior que o traço visível */
-.volume__track::after {
-    content: '';
-    position: absolute;
-    inset: -15px 0;
-}
-
-.volume__fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 50%;
-    background: var(--laranja);
-    border-radius: 999px;
-}
-
-.volume__value {
-    font-size: 20px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    color: var(--branco);
-}
-
-.volume__value--sm { font-size: 16px; }
+body.is-muted .icon--volume { display: none; }
+body.is-muted .icon--volume-mute { display: block; }
 
 /* ==========================================================================
    Banner de marca — fundo vermelho da apresentação, com parallax
@@ -1107,21 +1053,6 @@ body.is-playing .status__dot {
     text-overflow: ellipsis;
 }
 
-.playerbar__volume {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.playerbar__volume .volume__meter {
-    width: clamp(90px, 12vw, 160px);
-    flex: none;
-    gap: 6px;
-}
-
-.playerbar__volume .volume__track { height: 10px; }
-
 /* ----- Equalizer ----- */
 
 .eq {
@@ -1395,8 +1326,10 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
 
 @media (max-width: 720px) {
     :root {
-        /* player em duas linhas: 64 (play) + 8 + 52 (volume) + paddings */
-        --playerbar-espaco: 156px;
+        /* com o botão de mudo, o player voltou a caber numa linha só (~87px
+           medidos); 100px dá uma folga pequena sem sobrar vão vazio embaixo
+           da página */
+        --playerbar-espaco: 100px;
     }
 
     body { font-size: 18px; }
@@ -1483,11 +1416,14 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
         align-items: flex-start;
     }
 
-    /* Player em DUAS linhas. Em uma linha só, os itens de largura fixa
-       consomem ~270px e sobram ~64px para o status e o nome do programa, que
-       precisam de ~120px — daí o conteúdo sumir. */
+    /* Com o botão de mudo no lugar do controle de volume, tudo cabe numa
+       linha só — SEM flex-wrap. Um `flex-wrap:wrap` aqui pareceria mais
+       seguro, mas não é: a decisão de quebrar linha usa o tamanho do texto
+       do programa ANTES do encolhimento (ver flex-basis:auto logo abaixo),
+       então quebraria o botão de mudo sozinho pra uma 2a linha mesmo
+       sobrando espaço depois do texto truncar. Sem wrap, o texto encolhe e
+       trunca com reticências — mesmo mecanismo que já funciona no desktop. */
     .playerbar__row {
-        flex-wrap: wrap;
         gap: 8px 12px;
         padding: 10px 14px;
     }
@@ -1498,11 +1434,6 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
 
     /* equalizer é decorativo — sai para não disputar espaço */
     .eq { display: none; }
-
-    .playerbar__volume { flex: 1 0 100%; gap: 14px; }
-
-    .playerbar__volume .volume__meter { flex: 1; width: auto; }
-    .playerbar__volume .volume__track { height: 14px; }
 
     /* Barra flutuante: redundante enquanto o player principal do hero esta
        na tela — dois controles fazendo a mesma coisa ao mesmo tempo. Comeca
@@ -1545,7 +1476,6 @@ body.is-playing .eq span:nth-child(4) { animation-delay: 0.15s; }
     .playerbar__mark { display: none; }
 
     .playerbar__row { gap: 8px 10px; padding: 10px 12px; }
-    .playerbar__volume { gap: 10px; }
 
     .nav__link { padding: 14px 16px; }
 }

@@ -19,7 +19,6 @@
 
     var config = window.JRW_CONFIG || {};
     var STREAM_URL = config.streamUrl || STREAM_URL_PADRAO;
-    var PASSO_VOLUME = 10;
 
     var semMovimento = window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,15 +115,13 @@
     function iniciarPlayer() {
         var audio = document.getElementById('audio-player');
         var botoesPlay = document.querySelectorAll('[data-play-toggle]');
-        var botoesMais = document.querySelectorAll('[data-vol-up]');
-        var botoesMenos = document.querySelectorAll('[data-vol-down]');
-        var trilhas = document.querySelectorAll('[data-vol-track]');
-        var preenchimentos = document.querySelectorAll('[data-vol-fill]');
-        var valores = document.querySelectorAll('[data-vol-value]');
+        var botoesMute = document.querySelectorAll('[data-mute-toggle]');
         var rotulosStatus = document.querySelectorAll('[data-status-label]');
         var nomesPrograma = document.querySelectorAll('[data-program]');
 
-        var volume = 50;
+        /* volume fixo em 100%; quem ajusta o nível é o aparelho do usuário —
+           o botão só alterna o audio.muted nativo, que preserva esse volume */
+        audio.volume = 1;
 
         if (config.programa) {
             nomesPrograma.forEach(function (el) { el.textContent = config.programa; });
@@ -141,8 +138,6 @@
             botoesPlay.forEach(function (btn) { btn.disabled = true; });
             rotulosStatus.forEach(function (el) { el.textContent = 'Fora do ar'; });
         }
-
-        aplicarVolume();
 
         /* --- play / pause --- */
 
@@ -194,57 +189,23 @@
             btn.addEventListener('click', alternarPlay);
         });
 
-        /* --- volume --- */
+        /* --- mudo --- */
 
-        function aplicarVolume() {
-            audio.volume = volume / 100;
-            audio.muted = volume === 0;
-
-            preenchimentos.forEach(function (el) { el.style.width = volume + '%'; });
-            valores.forEach(function (el) { el.textContent = volume + '%'; });
-            trilhas.forEach(function (el) {
-                el.setAttribute('aria-valuenow', String(volume));
-                el.setAttribute('aria-valuetext', volume + ' por cento');
+        function marcarMudo(mudo) {
+            document.body.classList.toggle('is-muted', mudo);
+            botoesMute.forEach(function (btn) {
+                btn.setAttribute('aria-pressed', String(mudo));
+                btn.setAttribute('aria-label', mudo ? 'Ativar áudio' : 'Mutar áudio');
             });
         }
 
-        function definirVolume(novo) {
-            volume = Math.max(0, Math.min(100, Math.round(novo)));
-            aplicarVolume();
+        function alternarMudo() {
+            audio.muted = !audio.muted;
+            marcarMudo(audio.muted);
         }
 
-        botoesMais.forEach(function (btn) {
-            btn.addEventListener('click', function () { definirVolume(volume + PASSO_VOLUME); });
-        });
-
-        botoesMenos.forEach(function (btn) {
-            btn.addEventListener('click', function () { definirVolume(volume - PASSO_VOLUME); });
-        });
-
-        trilhas.forEach(function (trilha) {
-            trilha.addEventListener('click', function (evento) {
-                var caixa = trilha.getBoundingClientRect();
-                if (!caixa.width) return;
-                definirVolume(((evento.clientX - caixa.left) / caixa.width) * 100);
-            });
-
-            trilha.addEventListener('keydown', function (evento) {
-                switch (evento.key) {
-                    case 'ArrowRight':
-                    case 'ArrowUp':
-                        definirVolume(volume + PASSO_VOLUME); break;
-                    case 'ArrowLeft':
-                    case 'ArrowDown':
-                        definirVolume(volume - PASSO_VOLUME); break;
-                    case 'Home':
-                        definirVolume(0); break;
-                    case 'End':
-                        definirVolume(100); break;
-                    default:
-                        return;
-                }
-                evento.preventDefault();
-            });
+        botoesMute.forEach(function (btn) {
+            btn.addEventListener('click', alternarMudo);
         });
     }
 
