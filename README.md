@@ -127,6 +127,29 @@ Conecta Streaming · Shoutcast2 · 128 kbps · `audio/aacp`. Definida em
 - `player.conectastreaming.com/player-web/7150` é a **página** do player, não o
   áudio. O endpoint é `streamurl + streampath`, visíveis na configuração dela.
 
+### Play instantâneo (preconnect)
+
+`<audio preload="none">` só abre conexão de verdade depois do `play()` — sem
+ajuda, todo o tempo de DNS + TCP + TLS até o servidor de streaming cairia
+*depois* do clique, atrasando o primeiro som. Por isso o `<head>` do
+`index.html` tem um `<link rel="preconnect">` pro host do streaming, esquentando
+essa conexão assim que a página carrega. Não baixa nenhum byte de áudio nem
+conta como ouvinte no Shoutcast — só deixa o socket pronto.
+
+⚠️ O host do preconnect é hardcoded e precisa bater com `STREAM_URL_PADRAO`
+acima. Trocar o provedor de streaming exige atualizar os dois lugares.
+
+O buffer de alguns segundos entre clicar e ouvir continua existindo — é do
+próprio formato Shoutcast/Icecast, não dá pra zerar. O preconnect corta só o
+tempo de conexão que cairia antes desse buffer.
+
+### Mudo, não volume
+
+O player não tem controle de volume — só um botão de mudo (`data-mute-toggle`),
+que alterna o `audio.muted` nativo preservando o volume em 100%. Quem ajusta o
+nível é o aparelho do usuário. Ícone alterna via `body.is-muted`, mesmo padrão
+do play/pause (`body.is-playing`) já usado no resto do player.
+
 ## Podcasts
 
 Estado **"em breve"**, sem dados de exemplo. A seção é um painel de borda
@@ -193,9 +216,12 @@ dependendo de hover.
 - **Header não é fixo no celular.** Com a nav em duas linhas ele ocuparia
   ~170px; somado ao player seriam ~262px de moldura fixa numa tela de ~650px.
   O `scroll-margin-top` das seções cai de 96px para 16px nessa faixa.
-- **Barra do player em duas linhas no celular.** Em uma linha só, os itens de
-  largura fixa consomem ~270px e sobram ~64px para o status e o nome do
-  programa, que precisam de ~120px.
+- **Barra do player numa linha só, sem `flex-wrap`.** Parece mais seguro
+  deixar `flex-wrap:wrap` como rede de segurança, mas não é: a decisão de
+  quebrar linha usa o tamanho do texto do programa *antes* do encolhimento,
+  então quebraria um item sozinho pra 2ª linha mesmo sobrando espaço depois
+  do texto truncar com `text-overflow:ellipsis`. Sem wrap, o texto encolhe e
+  trunca — mesmo mecanismo que já funciona no desktop.
 - **Contato sem `:hover`.** No toque ele não existe e, quando o navegador o
   simula, fica grudado. A pista de que é clicável é permanente (borda de 2px +
   barra de ação com seta) e o retorno vem do `:active`.
