@@ -340,7 +340,7 @@
         /* qual canal de contato o público realmente usa */
         document.querySelectorAll('.contato').forEach(function (cartao) {
             cartao.addEventListener('click', function () {
-                var canal = (cartao.className.match(/contato--(whatsapp|instagram|email)/) || [])[1];
+                var canal = (cartao.className.match(/contato--(whatsapp|instagram)/) || [])[1];
                 medir('clique_contato', { canal: canal || 'desconhecido' });
             });
         });

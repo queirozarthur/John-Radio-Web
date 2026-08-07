@@ -794,7 +794,6 @@ body.is-muted .icon--volume-mute { display: block; }
    card — assim o texto corrido fica sempre preto sobre branco (21:1) */
 .contato--whatsapp  { --canal: #25D366; }
 .contato--instagram { --canal: #E1306C; }
-.contato--email     { --canal: var(--laranja); }
 
 /* Sem :hover de propósito: no celular ele não existe e, quando o navegador o
    simula no toque, fica "grudado". A pista de que é clicável é permanente
